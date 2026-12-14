@@ -1632,7 +1632,8 @@ function renderAllPaste(){
 function allPasteApply(){
   const {by}=allSplit();let n=0;const need=[];
   AL.forEach((A,i)=>{if(!by[A.k])return;const rows=pasteRows(A),g=rows.filter(r=>r.id&&!r.skipped).length;
-    if(g){F.ar[AREAS[i][0]]=true;pasteApply(A);n+=g;}
+    F.ar[AREAS[i][0]]=true;   // rows in this period = area worked on, even if some still need a decision
+    if(g){pasteApply(A);n+=g;}
     if(rows.some(r=>!r.id&&!r.skipped)){need.push(A.short);const d=$(A.k+"-pastein").closest("details");if(d)d.open=true;}});
   save();renderAreas();renderAllPaste();
   $("all-pastemsg").textContent="Added "+n+" target"+(n===1?"":"s")+" and ticked the areas they belong to."+(need.length?" Some rows still need a decision: open "+need.join(", ")+" and pick where each one goes.":" Check each section before downloading.");}
@@ -1645,7 +1646,8 @@ function pasteApply(A){
     if(r.sub){L.sub=L.sub||{};r.sub.forEach(x=>L.sub[x]=true);}
     L.ex=addTarget(L.ex,r.ex);
     n++;skills.add(r.id);});
-  save();renderProg(A);
+  if(n){const ai=AL.indexOf(A);if(ai>=0&&AREAS[ai])F.ar[AREAS[ai][0]]=true;}   // pasted targets tick the area in Primary Objectives
+  save();renderProg(A);renderAreas();
   A.pasted=true;renderPastePrev(A);
   $(k+"-pastemsg").textContent="Added "+n+" target"+(n===1?"":"s")+" to "+skills.size+" skill"+(skills.size===1?"":"s")+"."+(left.length?" "+left.length+" line"+(left.length===1?" was":"s were")+" not added (see ✗ above): tick "+(left.length===1?"it":"those")+" by hand if needed.":" Check them below.");
 }
