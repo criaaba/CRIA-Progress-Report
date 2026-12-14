@@ -246,7 +246,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
       </div>
     </div>
   </header>
-  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button><button type="button" data-jump="s-rec">Receptive</button><button type="button" data-jump="s-vis">Visual</button><button type="button" data-jump="s-coop">Cooperation</button></nav>
+  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button><button type="button" data-jump="s-rec">Receptive</button><button type="button" data-jump="s-vis">Visual</button><button type="button" data-jump="s-coop">Cooperation</button><button type="button" data-jump="s-pa">Pre-Academic</button></nav>
 
   <div class="step" data-step="details" data-label="Details">
   <section class="card" id="s-details">
@@ -355,7 +355,7 @@ const PGROUPS=[["Requesting Behaviours",["calm","eye","spont"]],["Mand - Basic",
 const CHIP={calm:"Calm body (no grabbing)",eye:"Social referencing while requesting (eye contact)",spont:"Spontaneous requesting (independent requests)",items:"Item/Activity",actions:"Action",attention:"Attention",help:"Help",brk:"Break/Stop",more:"More",a2_nv:"2-Word: Noun + Verb",a2_an:"2-Word: Attention + Noun",a2_av:"2-Word: Attention + Verb",a3_aan:"3-Word: Attention + Adjective + Noun",a3_anv:"3-Word: Attention + Noun + Verb",q_what:"What",q_where:"Where",q_when:"When",q_who:"Who",q_which:"Which",q_how:"How",q_why:"Why",q_aux:"Do/Can/Does/Will",g_adj:"Adjectives",g_prep:"Prepositions",g_pron:"Pronouns",g_adv:"Adverbs",permission:"Permission",future:"Future Items/Activities",general:"Peers/New People"};
 const PK={};PROG.forEach(p=>PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4]});
 const MONTHS=["June","July","August","September","October","November","December"].map(m=>m+" 2026");
-const AREAS=[["mand","Mand (Requesting)"],["tact","Tact (Labelling)"],["imit","Imitation (Motor & Vocal)"],["iv","Intraverbal (Answering & Conversation)"],["rec","Receptive (Listening & Understanding)"],["visual","Visual Performance (Matching, Puzzles & Patterns)"],["coop","Cooperation & Tolerance"],["found2","Foundational Skills (Visual Tracking, Joint Attention etc.)"],["social","Social Skills"],["play","Expanding Play Skills (Social Play, Object Play etc.)"],["ready","Learning Readiness & Pre-Academic Skills"],["acad2","Academic Skills (Math, English, Writing etc.)"],["hots","Higher-Order Thinking Skills (HOTS)"],["prevoc","Pre-Vocational Skills"],["behav","Behavior Support"]];
+const AREAS=[["mand","Mand (Requesting)"],["tact","Tact (Labelling)"],["imit","Imitation (Motor & Vocal)"],["iv","Intraverbal (Answering & Conversation)"],["rec","Receptive (Listening & Understanding)"],["visual","Visual Performance (Matching, Puzzles & Patterns)"],["coop","Cooperation & Tolerance"],["ready","Pre-Academic/Worksheet (Pen-and-Paper Skills)"],["found2","Foundational Skills (Visual Tracking, Joint Attention etc.)"],["social","Social Skills"],["play","Expanding Play Skills (Social Play, Object Play etc.)"],["acad2","Academic Skills (Math, English, Writing etc.)"],["hots","Higher-Order Thinking Skills (HOTS)"],["prevoc","Pre-Vocational Skills"],["behav","Behavior Support"]];
 const OLDAR=["lang","found","social","visual","play","acad","behav"];
 const DAYS=[["M","Mon"],["T","Tue"],["W","Wed"],["Th","Thu"],["Fr","Fri"],["Sa","Sat"],["Su","Sun"]];
 const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -364,7 +364,7 @@ const $=id=>document.getElementById(id);
 const KEY="cria-manding-targets-v1";
 const has=v=>v!==null&&v!==undefined&&v!=="";
 function blankM(){return{mode:{},len:{},p:{},oth:[{},{},{}],off:{},gx:{},goals:["","",""]};}
-function blank(){return{i:blankM(),v:blankM(),rl:blankM(),vp:blankM(),co:blankM(),sm:"",sy:"",child:"",age:"",gender:"",days:{},hrs:0,setting:"",ar:{},ps:1,pe:6,ther:"",t2:"",t3:"",sup:"",m:blankM(),t:blankM()};}
+function blank(){return{i:blankM(),v:blankM(),rl:blankM(),vp:blankM(),co:blankM(),pa:blankM(),sm:"",sy:"",child:"",age:"",gender:"",days:{},hrs:0,setting:"",ar:{},ps:1,pe:6,ther:"",t2:"",t3:"",sup:"",m:blankM(),t:blankM()};}
 function normalizeForm(F){
   if(!F||typeof F!=="object")F=blank();
   const B=blank();Object.keys(B).forEach(k=>{if(F[k]===undefined)F[k]=B[k];});
@@ -375,6 +375,10 @@ function normalizeForm(F){
   if(!F.rl||!F.rl.p)F.rl=blankM();
   if(!F.vp||!F.vp.p)F.vp=blankM();
   if(!F.co||!F.co.p)F.co=blankM();
+  if(!F.pa||!F.pa.p)F.pa=blankM();
+  ["m","t","i","v","rl","vp","co","pa"].forEach(k=>{F[k]=Object.assign(blankM(),F[k]);});   // fill any missing parts
+  [["vp_maze","pa_maze"],["vp_diff","pa_diff"]].forEach(([a,b])=>{const r=F.vp.p[a];if(r){if(r.on&&!(F.pa.p[b]&&F.pa.p[b].on))F.pa.p[b]=r;delete F.vp.p[a];}});   // moved from Visual
+  if(F.vp.p.vp_wks){const r=F.vp.p.vp_wks;if(r.on){const i=F.pa.oth.findIndex(o=>!o.name);const o={name:"Worksheets",own:{on:true,ex:(r.own&&r.own.ex)||""},help:{}};if(i>=0)F.pa.oth[i]=o;else F.pa.oth.push(o);}delete F.vp.p.vp_wks;}
   // older forms: "Help / Break / Stop / More" was one skill; split it into the new goals
   if(F.m&&F.m.p&&F.m.p.hbs){const h=F.m.p.hbs,o=h.own||{},m={help:"help",break:"brk",stop:"brk",more:"more"};
     if(h.on&&o.on)Object.keys(o.sub||{}).forEach(k=>{if(o.sub[k]&&m[k]&&!(F.m.p[m[k]]&&F.m.p[m[k]].on))F.m.p[m[k]]={on:true,own:{on:true,ex:o.ex||""},help:{}};});
@@ -516,6 +520,7 @@ const TPROG=[
   ["flex","Flexibility (name, colour, do with, where)","colour, shape, what it does, where it goes",null,()=>"labels more than one feature of the same item"],
   ["describe","Describing pictures","\"The sad boy is eating a red apple\"",null,()=>"describes pictures in sentences, with feelings, colours and actions"],
   ["emoothers","Emotion (others, cued)","happy, sad, angry (in others)",null,()=>"labels others' emotions when cued"],
+  ["spont","Spontaneous labelling","names things around {him} without being asked",null,()=>"labels things spontaneously, without being asked"],
   ["social","Social interactions","\"they are sharing\", \"he is helping\"",null,()=>"labels social interactions"],
   ["itemfeat","Item (given feature)","\"It is red, round, you eat it\": apple",null,()=>"labels items given their features"],
   ["parts","Feature (given item)","shirt: sleeves, collar, pocket",null,()=>"labels features and parts of items"],
@@ -533,8 +538,8 @@ const TPROG=[
   ["zones","Emotional zones","blue, green, yellow, red zone",null,()=>"labels emotional zones"],
   ["feelings","Internal states (self)","thirsty, hungry, sleepy, pain",null,()=>"labels internal states (self)"]
 ];
-const TGROUPS=[["Tact - Basic",["reinf","objects","pictures","actpics","actions","body","clothes","famppl","fluency","naming5","numbers"]],["Tact - Intermediate",["adj","prep","places","assoc","yesno","picture","itemplace","placeitem","sounds","distant","nn_obj","nn_pic","obsname"]],["Tact - Advanced",["twocomp","adjnoun","pron","adv","carrier","threecomp","flex","describe","emoothers","social"]],["Tact - FFC",["itemfeat","parts","func","funcitem","itemcat","catitems","catset","people","persfunc","funcpers"]],["Tact - Other",["absurd","negation","clock","zones","feelings"]]];
-const TCHIP={reinf:"Favourite Items",objects:"Common Objects",pictures:"Pictures (Nouns)",actpics:"Pictures (Verbs/Actions)",actions:"Ongoing Action (Self or Others)",body:"Body Parts",clothes:"Clothing",famppl:"Familiar People",fluency:"Tact Fluency",naming5:"Naming in under 5 trials",numbers:"Numbers",adj:"Adjectives",prep:"Prepositions",places:"Places (Familiar/Community)",assoc:"Associated Pictures",yesno:"Yes/No",picture:"Picture: Who/What",itemplace:"Item (Given Place)",placeitem:"Place (Given Item)",sounds:"Envt Sounds",distant:"Distant Tacts - Point and ask",nn_obj:"2-Word: Noun + Noun (Objects)",nn_pic:"2-Word: Noun + Noun (Pics)",obsname:"Observational Naming",twocomp:"2-Word: Noun + Verb",adjnoun:"2-Word: Adjective + Noun",pron:"Pronouns",adv:"Adverbs",carrier:"Carrier Phrases",threecomp:"3-Word Labels",flex:"Flexibility (Name, colour, do with, where)",describe:"Describing Pictures",emoothers:"Emotion (Others - Cued)",social:"Social Interactions",itemfeat:"Item (Given Feature)",parts:"Feature (Given Item)",func:"Item (Given Function)",funcitem:"Function (Given Item)",itemcat:"Item (Given Category)",catitems:"Category (Given Items)",catset:"Category (Given Set)",people:"People (Community)",persfunc:"Person (Given Function)",funcpers:"Function (Given Person)",absurd:"Problem/Absurdities (Wrong/Missing)",negation:"Negation (Which is Not/Oddity)",clock:"Clock/Time",zones:"Emotional Zones",feelings:"Internal States (Self)"};
+const TGROUPS=[["Tact - Basic",["reinf","objects","pictures","actpics","actions","body","clothes","famppl","fluency","naming5","numbers"]],["Tact - Intermediate",["adj","prep","places","assoc","yesno","picture","itemplace","placeitem","sounds","distant","nn_obj","nn_pic","obsname"]],["Tact - Advanced",["twocomp","adjnoun","pron","adv","carrier","threecomp","flex","describe","emoothers","social","spont"]],["Tact - FFC",["itemfeat","parts","func","funcitem","itemcat","catitems","catset","people","persfunc","funcpers"]],["Tact - Other",["absurd","negation","clock","zones","feelings"]]];
+const TCHIP={reinf:"Favourite Items",objects:"Common Objects",pictures:"Pictures (Nouns)",actpics:"Pictures (Verbs/Actions)",actions:"Ongoing Action (Self or Others)",body:"Body Parts",clothes:"Clothing",famppl:"Familiar People",fluency:"Tact Fluency",naming5:"Naming in under 5 trials",numbers:"Numbers",adj:"Adjectives",prep:"Prepositions",places:"Places (Familiar/Community)",assoc:"Associated Pictures",yesno:"Yes/No",picture:"Picture: Who/What",itemplace:"Item (Given Place)",placeitem:"Place (Given Item)",sounds:"Envt Sounds",distant:"Distant Tacts - Point and ask",nn_obj:"2-Word: Noun + Noun (Objects)",nn_pic:"2-Word: Noun + Noun (Pics)",obsname:"Observational Naming",twocomp:"2-Word: Noun + Verb",adjnoun:"2-Word: Adjective + Noun",pron:"Pronouns",adv:"Adverbs",carrier:"Carrier Phrases",threecomp:"3-Word Labels",flex:"Flexibility (Name, colour, do with, where)",describe:"Describing Pictures",emoothers:"Emotion (Others - Cued)",social:"Social Interactions",spont:"Spontaneous Labelling",itemfeat:"Item (Given Feature)",parts:"Feature (Given Item)",func:"Item (Given Function)",funcitem:"Function (Given Item)",itemcat:"Item (Given Category)",catitems:"Category (Given Items)",catset:"Category (Given Set)",people:"People (Community)",persfunc:"Person (Given Function)",funcpers:"Function (Given Person)",absurd:"Problem/Absurdities (Wrong/Missing)",negation:"Negation (Which is Not/Oddity)",clock:"Clock/Time",zones:"Emotional Zones",feelings:"Internal States (Self)"};
 // Note to parents for tacting: [encourage phrase, home example]
 const TGEN={
   famppl:["name familiar people","look at family photos and ask who it is"],
@@ -780,7 +785,7 @@ const VPPROG=[
   ["vp_hidden","Hidden pictures","find objects in a picture",null,()=>"finds hidden pictures"],
   ["vp_wks","Worksheets","cut and paste, colouring within lines",null,()=>"completes visual worksheets"]
 ];
-const VPGROUPS=[["Visual - Basic",["vp_ident","vp_pics","vp_objpic","vp_picobj","vp_paired","vp_nonid"]],["Visual - Intermediate",["vp_sortid","vp_sortnon","vp_sortclass","vp_sortfeat","vp_assoc"]],["Visual - Advanced",["vp_copypat","vp_extpat","vp_seq","vp_seri","vp_delay"]],["Visual - Puzzles & Construction",["vp_inset","vp_inter","vp_blkpic","vp_blkmod","vp_peg","vp_draw"]],["Visual - Other",["vp_maze","vp_dots","vp_diff","vp_hidden","vp_wks"]]];
+const VPGROUPS=[["Visual - Basic",["vp_ident","vp_pics","vp_objpic","vp_picobj","vp_paired","vp_nonid"]],["Visual - Intermediate",["vp_sortid","vp_sortnon","vp_sortclass","vp_sortfeat","vp_assoc"]],["Visual - Advanced",["vp_copypat","vp_extpat","vp_seq","vp_seri","vp_delay"]],["Visual - Puzzles & Construction",["vp_inset","vp_inter","vp_blkpic","vp_blkmod","vp_peg","vp_draw"]],["Visual - Other",["vp_dots","vp_hidden"]]];
 const VPCHIP={vp_ident:"Identical Objects",vp_pics:"Identical Pictures",vp_objpic:"Object to Picture",vp_picobj:"Picture to Object",vp_paired:"Paired Matching",vp_nonid:"Non-identical (Similar) Items",vp_sortid:"Sort Identical Items",vp_sortnon:"Sort Non-identical Items",vp_sortclass:"Sort by Class",vp_sortfeat:"Sort by Feature",vp_assoc:"Associated Items",vp_copypat:"Copy Patterns",vp_extpat:"Complete/Extend Patterns",vp_seq:"Picture Sequences",vp_seri:"Seriation",vp_delay:"Delayed Finding Sample (Delayed Matching)",vp_inset:"Inset Puzzles",vp_inter:"Interlocking Puzzles",vp_blkpic:"Block Designs (from Picture)",vp_blkmod:"Block Designs (from Model)",vp_peg:"Pegboard/Bead Designs",vp_draw:"Copy Drawings",vp_maze:"Mazes",vp_dots:"Dot-to-Dot",vp_diff:"Spot the Difference",vp_hidden:"Hidden Pictures",vp_wks:"Worksheets"};
 const VPGEN={
   vp_ident:["match things that are the same","while tidying up, ask {him} to put each spoon with the other spoons"],
@@ -859,6 +864,40 @@ const COGEN={
   co_sched:["work a little longer for rewards","ask for 2–3 small jobs before a treat"],
   co_visual:["follow a picture schedule","use pictures for the morning routine and let {him} tick each one off"]
 };
+const PAPROG=[
+  ["pa_prep","Prepositions","in, on, under, behind",null,()=>"completes preposition worksheets"],
+  ["pa_adj","Adjectives","tall/short, big/small",null,()=>"completes adjective worksheets"],
+  ["pa_feat","Features","parts of things (wheels, petals)",null,()=>"completes feature worksheets"],
+  ["pa_func","Functions","what things are used for",null,()=>"completes function worksheets"],
+  ["pa_yesno","Yes/No questions","nouns, adjectives",null,()=>"answers yes/no questions on worksheets"],
+  ["pa_comp","Comprehension","picture or short story questions",null,()=>"completes comprehension worksheets"],
+  ["pa_neg","Which is not","odd one out on paper",null,()=>"finds the odd one out on worksheets"],
+  ["pa_match","Matching (draw a line)","joins matching pictures with a line",null,()=>"matches by drawing a line"],
+  ["pa_circle","Circling/marking","circles or ticks the answer",null,()=>"circles or marks answers"],
+  ["pa_colour","Colouring","colours within the lines",null,()=>"colours pictures"],
+  ["pa_cut","Cut & paste","cuts and sticks pictures",null,()=>"cuts and pastes"],
+  ["pa_trace","Tracing","lines, shapes, letters",null,()=>"traces lines and shapes"],
+  ["pa_diff","Spot the difference","2, 3, 5 differences",null,()=>"spots differences"],
+  ["pa_maze","Mazes","level 1, level 2, with/without frame",null,()=>"completes mazes"]
+];
+const PAGROUPS=[["Pre-Academic - Language Worksheets",["pa_prep","pa_adj","pa_feat","pa_func","pa_yesno","pa_comp","pa_neg"]],["Pre-Academic - Paper Skills",["pa_match","pa_circle","pa_colour","pa_cut","pa_trace","pa_diff","pa_maze"]]];
+const PACHIP={pa_prep:"Prepositions",pa_adj:"Adjectives",pa_feat:"Features",pa_func:"Functions",pa_yesno:"Yes/No Questions",pa_comp:"Comprehension",pa_neg:"Which is Not",pa_match:"Matching (Draw a Line)",pa_circle:"Circling/Marking",pa_colour:"Colouring",pa_cut:"Cut & Paste",pa_trace:"Tracing",pa_diff:"Spot the Difference",pa_maze:"Mazes"};
+const PAGEN={
+  pa_prep:["show position words on paper","draw a box and ask {him} to draw a ball in, on or under it"],
+  pa_adj:["show describing words on paper","draw a tall and a short tree and ask {him} to colour the tall one"],
+  pa_feat:["find parts of things on paper","in a colouring book, ask {him} to colour the wheels or the petals"],
+  pa_func:["match things to what they do on paper","draw a cup and a bed and ask \"Which one do we drink from?\""],
+  pa_yesno:["answer yes/no on paper","point to a picture and ask \"Is this a dog?\" for {him} to tick yes or no"],
+  pa_comp:["answer questions about pictures and stories","after a short story, ask {him} to circle who or what it was about"],
+  pa_neg:["find the odd one out on paper","draw three fruits and a car and ask which one is not a fruit"],
+  pa_match:["match by drawing lines","draw two columns of simple pictures and let {him} join the pairs"],
+  pa_circle:["circle answers","ask {him} to circle all the balls on a page"],
+  pa_colour:["colour pictures","colour together in a colouring book for a few minutes each day"],
+  pa_cut:["cut and paste","cut pictures from old magazines and stick them in a scrapbook"],
+  pa_trace:["trace lines and shapes","draw dotted lines and shapes for {him} to trace"],
+  pa_diff:["spot differences","look at spot-the-difference pictures together"],
+  pa_maze:["do mazes","do simple maze books together"]
+};
 const AR={
   m:{k:"m",sec:"s-mand",paste:"mands",behav:["calm","eye","spont"],title:"Manding (Requesting)",short:"Manding",required:true,prog:PROG,groups:PGROUPS,chip:CHIP,gen:GEN,mergeQ:true,
      q1:n=>"1. How does "+n+" currently request items/activities/actions etc.?",
@@ -896,15 +935,20 @@ const AR={
      titlePrefix:()=>"",
      noteWhen:"daily routines, outings and play",
      noteEnd:"when {he} waits, accepts \"no\" or finishes a task calmly, praise {him} straight away so {he} knows exactly what {he} did well."},
+  pa:{k:"pa",sec:"s-pa",paste:"pre-academic/worksheet targets",behav:[],title:"Pre-Academic/Worksheet (Pen-and-Paper Skills)",short:"Pre-Academic",required:false,prog:PAPROG,groups:PAGROUPS,chip:PACHIP,gen:PAGEN,mergeQ:false,
+     q1:()=>"",q1groups:[],howHead:n=>"",q1s(){return "";},
+     titlePrefix:()=>"",
+     noteWhen:"short, fun table-time at home",
+     noteEnd:"keep paper activities short and fun, and praise {him} for finishing on {his} own."},
   v:{k:"v",sec:"s-iv",paste:"intraverbal targets",behav:[],title:"Intraverbal (Answering & Conversation)",short:"Intraverbal",required:false,prog:VPROG,groups:VGROUPS,chip:VCHIP,gen:VGEN,mergeQ:false,
      q1:()=>"",q1groups:[],howHead:n=>"",q1s(){return "";},
      titlePrefix:()=>"",
      noteWhen:"meals, car rides and bedtime",
      noteEnd:"when {he} answers on {his} own, show interest and keep the chat going. Let {him} practise with family, friends and new people too."}
 };
-const AL=[AR.m,AR.t,AR.i,AR.v,AR.rl,AR.vp,AR.co];
-AR.m.pre="mand";AR.t.pre="tact";AR.i.pre="imitation";AR.v.pre="intraverbal";AR.rl.pre="receptive";AR.vp.pre="visual";AR.co.pre="cooperation";
-const AREA_RX=/^(mand|tact|imitation|intraverbal|receptive|visual|cooperation)$/i,PROG_RX=/^(mand|tact|imitation|intraverbal|receptive|visual|cooperation)\s*-\s*\S/i;
+const AL=[AR.m,AR.t,AR.i,AR.v,AR.rl,AR.vp,AR.co,AR.pa];
+AR.m.pre="mand";AR.t.pre="tact";AR.i.pre="imitation";AR.v.pre="intraverbal";AR.rl.pre="receptive";AR.vp.pre="visual";AR.co.pre="cooperation";AR.pa.pre="pre-?academic";
+const AREA_RX=/^(mand|tact|imitation|intraverbal|receptive|visual|visual performance|cooperation|cooperation & tolerance|pre-?academic|pre-?academic\/worksheet)$/i,PROG_RX=/^(mand|tact|imitation|intraverbal|receptive|visual|cooperation|pre-?academic)\s+-\s*\S/i;
 function areaOfName(n){return AL.find(X=>new RegExp("^"+X.pre,"i").test((n||"").trim()))||null;}
 AL.forEach(A=>{A.PK={};A.prog.forEach(p=>A.PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4],hph:p[5]});});
 function D(A){return F[A.k];}
@@ -1058,6 +1102,9 @@ function noteText(A){const X=D(A);return (typeof X.genEdit==="string"?X.genEdit:
 // ===== Parent-friendly Skill Status (Word report) =====
 // Plain-English lead for each skill group, and a short parent name for each skill
 const FR={
+  pa:{lead:{"Pre-Academic - Language Worksheets":"Complete worksheets on","Pre-Academic - Paper Skills":"Use pen-and-paper skills"},
+     pn:{pa_prep:"prepositions",pa_adj:"describing words",pa_feat:"features",pa_func:"functions",pa_yesno:"yes/no questions",pa_comp:"comprehension",pa_neg:"finding the odd one out",pa_match:"matching by drawing a line",pa_circle:"circling answers",pa_colour:"colouring",pa_cut:"cutting and pasting",pa_trace:"tracing",pa_diff:"spot the difference",pa_maze:"mazes"},
+     pnf:{},noEx:[]},
   co:{lead:{"Cooperation - Reinforcers":"Enjoy and work for rewards","Cooperation - Attending":"Stay with an adult and pay attention","Cooperation - Tolerance":"Stay calm when things don\u2019t go {his} way","Cooperation - Work Skills":"Work steadily on tasks"},
      pn:{co_accept:"accepting rewards from an adult",co_approach:"coming to an adult for rewards",co_choose:"choosing a reward from a group",co_praise:"working for praise",co_token:"working for tokens",co_come:"coming when called",co_walk:"walking with an adult",co_sit:"sitting at the table",co_look:"looking at the materials or adult",co_group:"attending in a group",
          co_wait:"waiting for rewards",co_no:"accepting \u201cno\u201d",co_giveup:"giving up a toy or activity when asked",co_trans:"moving between activities",co_touch:"accepting touch and physical help",co_sens:"tolerating sounds and textures",co_new:"trying new tasks",co_firstthen:"finishing a task before the reward",co_indep:"working on {his} own",co_sched:"working longer before a reward",co_visual:"following a picture schedule"},
@@ -1090,7 +1137,7 @@ const FR={
   t:{lead:{"Tact - Basic":"Name things around {him}","Tact - Intermediate":"Describe and connect things","Tact - Advanced":"Use longer and richer labels","Tact - FFC":"Talk about features, functions and categories","Tact - Other":"Think and reason"},
      pn:{reinf:"favourite items",objects:"everyday objects",pictures:"pictures of objects",actpics:"actions in pictures",actions:"actions",body:"body parts",clothes:"clothes",famppl:"familiar people",fluency:"labelling fluently",naming5:"learning new names in under 5 tries",numbers:"numbers",
          adj:"describing words",prep:"position words",places:"places",assoc:"things that go together",yesno:"answering yes/no questions",picture:"answering who/what questions about pictures",itemplace:"things found in a place",placeitem:"places from things found there",sounds:"sounds",distant:"things at a distance",nn_obj:"two objects together",nn_pic:"two pictures together",obsname:"learning names by watching",
-         twocomp:"two-word labels (noun + verb)",adjnoun:"two-word labels (describing word + noun)",pron:"pronouns",adv:"how-words",carrier:"phrases like \u201cI see a\u2026\u201d",threecomp:"three-word labels",flex:"describing one thing in different ways",describe:"describing pictures in sentences",emoothers:"how others feel",social:"social interactions",
+         twocomp:"two-word labels (noun + verb)",adjnoun:"two-word labels (describing word + noun)",pron:"pronouns",adv:"how-words",carrier:"phrases like \u201cI see a\u2026\u201d",threecomp:"three-word labels",flex:"describing one thing in different ways",describe:"describing pictures in sentences",emoothers:"how others feel",social:"social interactions",spont:"naming things without being asked",
          itemfeat:"objects from clues",parts:"features and parts of objects",func:"objects from what they do",funcitem:"what things are used for",itemcat:"items in a group",catitems:"categories",catset:"the category of a set",people:"community helpers",persfunc:"people from what they do",funcpers:"what people do",
          absurd:"spotting what is wrong or missing",negation:"finding the odd one out",clock:"telling time",zones:"emotional zones",feelings:"how {his} body feels"},
      pnf:{},noEx:["flex","yesno","picture","absurd","negation","fluency","naming5"]}
@@ -1123,6 +1170,7 @@ function shortExV(ex){
 // Turn a "Mastered" box into at most 3 short, clean examples
 function shortEx(ex,id,k){
   if(k==="v")return shortExV(ex);
+  if(k==="pa")return shortExS(ex).filter(x=>!/^(work\s*sheets?|\d+ work\s*sheets?)$/i.test(x)).map(x=>x.replace(/^new worksheets?$/i,"including new worksheets"));
   if(k==="rl"||k==="vp"||k==="co")return shortExS(ex);
   const nest=["parts","featgiven"].includes(id),whOk=k!=="m";
   if(!ex)return [];
@@ -1191,6 +1239,7 @@ function goalId(A,goal,prog){
   const id=GMAP[A.k][normG(goal)];if(id)return id;
   if(A.k==="i"){const r=pasteParseI(goal+"\t"+goal);return r&&r.id||null;}
   if(A.k==="v"){const r=pasteParseV(goal+"\t"+goal);return r&&r.id||null;}
+  if(A.k==="pa"){const r=pasteParsePA(goal+"\t"+goal);return r&&r.id||null;}
   if(A.k==="co"){const r=pasteParseCO(goal+"\t"+goal);return r&&r.id||null;}
   if(A.k==="vp"){const r=pasteParseVP(goal+"\t"+goal);return r&&r.id||null;}
   if(A.k==="rl"){const r=pasteParseR(goal+"\t"+goal);return r&&r.id||null;}
@@ -1203,7 +1252,7 @@ function mGoalId(goal){return goalId(AR.m,goal);}
 function pasteSheetRow(A,line,cols,pi){
   const prog=(cols[pi]||"").trim(),goal=(cols[pi+1]||"").trim(),tgt=(cols[pi+2]||"").trim();
   const month=((cols[pi+3]||"").trim().match(/^(january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}$/i)||[""])[0];
-  const area=(pi>0&&AREA_RX.test((cols[pi-1]||"").trim()))?cols[pi-1].trim():prog.split("-")[0].trim();
+  const area=(pi>0&&AREA_RX.test((cols[pi-1]||"").trim()))?cols[pi-1].trim():prog.split(/\s+-\s+/)[0].trim();
   const AA=areaOfName(area);
   if(AA!==A)return {line,id:null,why:area+" row: paste it in "+(AA?AA.short:"the right section")};
   const id=goalId(A,goal,prog);
@@ -1249,10 +1298,10 @@ function pasteParse(line){
   return {line,id:null};
 }
 function pasteBox(A){const k=A.k,eg=k==="i"?"<i>Brain Gym · touch knee cross</i>, <i>FMI · 3 step delay</i>":k==="m"?"rows copied straight from the <b>Maintenance Sheet</b> (Added By to Mastery Date). Only Mand rows mastered in this report\u2019s period are added":"<i>Adjective · Soft</i>, <i>Function · T-shirt</i>, <i>Sound (with text prompt) · softly</i>";
-  return '<details class="paste"><summary>Shortcut: paste a list of '+A.paste+'</summary><p class="hint">'+(k!=="x"?'In the <b>Maintenance Sheet</b>, select the rows (from <i>Added By</i> to <i>Mastery Date</i>, or just <i>Program, Goal, Target</i>), copy, and paste them below. Only <b>'+cap(A.pre)+'</b> rows mastered within this report\u2019s period are added. Check the preview, then tap <b>Add to report</b>.':'Copy the list (e.g. your maintenance list) from your data sheet, one per line (e.g. '+eg+'), and paste it below. Check the preview, then tap <b>Add to report</b>.')+'</p><textarea class="genta plain" id="'+k+'-pastein" data-pin="'+k+'" rows="5" placeholder="Paste here"></textarea><p class="sublab">Everything pasted is added as <b>Mastered</b>. Lines that say "with prompt" are added too, marked <b>(with prompt)</b> and flagged ⚠ so you can decide.</p><div id="'+k+'-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" data-padd="'+k+'" id="'+k+'-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" data-pclr="'+k+'">Clear box</button></div><p class="hint" id="'+k+'-pastemsg" style="color:var(--ok)"></p></details>';}
+  return '<details class="paste"><summary>Shortcut: paste a list of '+A.paste+'</summary><p class="hint">'+(k!=="x"?'In the <b>Maintenance Sheet</b>, select the rows (from <i>Added By</i> to <i>Mastery Date</i>, or just <i>Program, Goal, Target</i>), copy, and paste them below. Only <b>'+(A.k==="pa"?"Pre-Academic":cap(A.pre))+'</b> rows mastered within this report\u2019s period are added. Check the preview, then tap <b>Add to report</b>.':'Copy the list (e.g. your maintenance list) from your data sheet, one per line (e.g. '+eg+'), and paste it below. Check the preview, then tap <b>Add to report</b>.')+'</p><textarea class="genta plain" id="'+k+'-pastein" data-pin="'+k+'" rows="5" placeholder="Paste here"></textarea><p class="sublab">Everything pasted is added as <b>Mastered</b>. Lines that say "with prompt" are added too, marked <b>(with prompt)</b> and flagged ⚠ so you can decide.</p><div id="'+k+'-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" data-padd="'+k+'" id="'+k+'-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" data-pclr="'+k+'">Clear box</button></div><p class="hint" id="'+k+'-pastemsg" style="color:var(--ok)"></p></details>';}
 function pasteRows(A){
   const fix=A.pfix||{};
-  return ($(A.k+"-pastein").value||"").split(/\r?\n/).map({m:pasteParse,t:pasteParseT,i:pasteParseI,v:pasteParseV,rl:pasteParseR,vp:pasteParseVP,co:pasteParseCO}[A.k]).filter(Boolean).map(r=>{
+  return ($(A.k+"-pastein").value||"").split(/\r?\n/).map({m:pasteParse,t:pasteParseT,i:pasteParseI,v:pasteParseV,rl:pasteParseR,vp:pasteParseVP,co:pasteParseCO,pa:pasteParsePA}[A.k]).filter(Boolean).map(r=>{
     if(r.id||!fix[r.line])return r;
     if(fix[r.line]==="__skip")return Object.assign({},r,{skipped:true});
     const parts=r.line.split(/\t+|\s{2,}/).map(x=>x.trim()).filter(Boolean);
@@ -1425,7 +1474,7 @@ function pasteParseVP(line){
   if(!c)return {line,id:null};
   if(/delay/.test(c))return R("vp_delay",vpShort(clean(tgt)));
   if(/paired|pair/.test(c)){let e=clean(tgt).replace(/^by\s+/i,"");e=e==="shapes"?"shape":e;return R("vp_paired",e?"by "+e:"");}
-  if(/maze/.test(c)){let e=clean(tgt);if(/complex/.test(c)&&!/complex/.test(t))e="complex, "+e;return R("vp_maze",e);}
+  if(/maze|difference|find different|worksheet/.test(c))return {line,id:null,why:"mazes, spot the difference and worksheets go in Pre-Academic/Worksheet"};
   if(/join|dot/.test(c)){let e=clean(tgt);if(/number/.test(c)&&/^\d/.test(e))e="join numbers "+e+" to complete a picture";return R("vp_dots",e);}
   if(/seriation|size order/.test(c))return R("vp_seri");
   if(/sequenc|t-?brush/.test(c)){let e=clean(tgt);const pm=cat.match(/\(([^)]+)\)/);
@@ -1439,9 +1488,7 @@ function pasteParseVP(line){
   if(/block/.test(c))return /model/.test(all)?R("vp_blkmod"):R("vp_blkpic");
   if(/peg|bead/.test(c))return R("vp_peg");
   if(/draw|copy/.test(c))return R("vp_draw");
-  if(/difference/.test(c))return R("vp_diff");
   if(/hidden/.test(c))return R("vp_hidden");
-  if(/worksheet/.test(c))return R("vp_wks");
   if(/object to pic/.test(c))return R("vp_objpic");
   if(/pic\w* to obj/.test(c))return R("vp_picobj");
   if(/non|similar/.test(c))return R("vp_nonid");
@@ -1486,6 +1533,39 @@ function pasteParseCO(line){
   if(/toleran/.test(c))return R("co_no");
   return {line,id:null};
 }
+// Pre-Academic/Worksheet: older lines ("Pre-Academic/Worksheet | goal | target"), e.g. "worksheet | feature", "Mazes | Level 2"
+function pasteParsePA(line){
+  if(!pasteParsePA.inner){pasteParsePA.inner=true;try{const sr=sheetRowOf(AR.pa,line);if(sr)return sr.skip?null:sr.row;}finally{pasteParsePA.inner=false;}}
+  const raw=line.replace(/ /g," ");if(!raw.trim())return null;
+  let parts=(raw.indexOf("\t")>=0?raw.split(/\t/):raw.split(/\s{2,}|\s*\|\s*/)).map(x=>x.trim());
+  if(/^pre-?academic/i.test(parts[0]||""))parts=parts.slice(1);   // area column
+  let cat=(parts[0]||"").replace(/\s+/g," "),tgt=parts.slice(1).filter(Boolean).join(" ").replace(/\s+/g," ");line=raw.trim();
+  const clean=x=>{x=(x||"").replace(/\s+/g," ").trim().replace(/\bwork\s+sheet/ig,"worksheet").replace(/\s*\(\s*worksheet\s*\)/ig,"").replace(/\s*\/\s*/g,"/").replace(/[.\s]+$/,"");
+    x=x.replace(/^worksheet\s*\(\s*new\s*\)$/i,"new worksheet").replace(/^level\s*-?\s*(\d)/i,"level $1");return x.toLowerCase();};
+  let c=cat.toLowerCase(),t=tgt.toLowerCase();
+  if(/^worksheet$/.test(c.trim())&&t){c=t;t="";tgt="";}                 // "worksheet | feature" -> topic is the target
+  const pm=c.match(/worksheet\s*\(([^)]+)\)/);if(pm)c=pm[1];          // "worksheet (preposition)"
+  const all=c+" "+t;
+  const prompt=!/without\s*(\w+\s*)?prompt/.test(all)&&/with\s*(\w+\s*)?prompts?|prompted/.test(all);
+  const R=id=>{const e=clean(tgt)||(/worksheet/.test(cat.toLowerCase())?"worksheet":"");if(!e)return {line,id:null,why:"no target written: add it in the sheet, or pick a skill below"};return {line,id,ex:e,prompt};};
+  if(!c.trim())return {line,id:null};
+  if(/spontan/.test(c))return {line,id:null,why:"spontaneous labelling goes in Tacting (Tact - Advanced)"};
+  if(/preposition/.test(c))return R("pa_prep");
+  if(/adjective/.test(c))return R("pa_adj");
+  if(/feature/.test(c))return R("pa_feat");
+  if(/function/.test(c))return R("pa_func");
+  if(/yes\s*\/?\s*no/.test(c))return R("pa_yesno");
+  if(/comprehension|story/.test(c))return R("pa_comp");
+  if(/which is not|odd/.test(c))return R("pa_neg");
+  if(/maze/.test(c))return R("pa_maze");
+  if(/different|difference/.test(c))return R("pa_diff");
+  if(/trac/.test(c))return R("pa_trace");
+  if(/colou?r/.test(c))return R("pa_colour");
+  if(/cut|paste/.test(c))return R("pa_cut");
+  if(/circl|mark|tick/.test(c))return R("pa_circle");
+  if(/match/.test(c))return R("pa_match");
+  return {line,id:null};
+}
 // Tacting: goal/category + target
 function pasteCleanT(t){t=(t||"").replace(/\s+/g," ").trim();if(/^\(.*\)$/.test(t))t=t.slice(1,-1).trim();t=t.replace(/\(\s+/g,"(").replace(/\s+\)/g,")").replace(/^[-–:,.\s]+|[-–:,.\s]+$/g,"").replace(/\s*[-–]\s*/g,": ").replace(/\s*\+\s*/g," + ").replace(/\s*\/\s*/g,"/").replace(/\s*,\s*/g,", ").replace(/(\+ )([A-Z][a-z])/g,(m,x,y)=>x+y.toLowerCase()).trim();
   if(/^[A-Z][a-z]/.test(t))t=t[0].toLowerCase()+t.slice(1);return t;}
@@ -1509,6 +1589,7 @@ function pasteParseT(line){
   if(/fluency/.test(c))return R("fluency");
   if(/distant|point and ask/.test(c))return R("distant");
   if(/social/.test(c))return R("social");
+  if(/spontan/.test(c))return R("spont");
   if(!c||/worksheet/.test(c))return {line,id:null};
   if(/yes\s*\/?\s*no/.test(c))return R("yesno");
   if(/community helper/.test(c)){if(/reverse|what does/.test(all))return R("funcpers");if(/\bwho\b/.test(all))return R("persfunc");return R("people");}
