@@ -1407,7 +1407,8 @@ function sheetRowOf(A,line){
   if(ai>=0&&cols.length>=ai+8&&!PROG_RX.test((cols[ai+1]||"").trim())){
     const area=cols[ai].trim(),AA=areaOfName(area),sg=(cols[ai+6]||"").trim(),lev=(cols[ai+7]||"").trim();
     if(!AA)return {row:{line:line.trim(),id:null,why:area+" row: this section is not on the website yet"}};
-    if(!sg)return {row:{line:line.trim(),id:null,why:"no suggested goal: pick the goal in the sheet first"}};
+    if(AA!==A)return {row:{line:line.trim(),id:null,why:area+" row: paste it in "+AA.short}};
+    if(!sg||!lev)return {row:{line:line.trim(),id:null,why:/^did you mean/i.test(sg)?"wrong area? the sheet says \u201c"+sg+"\u201d":"no suggested goal: pick the goal in the sheet first"}};
     const gr=AA.groups.find(g=>normG(g[0].split(/\s+-\s+/).slice(1).join(" "))===normG(lev));
     const goal=lev?sg.replace(new RegExp("\\s*\\("+lev.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\)$","i"),""):sg;
     const tgt=[cols[ai+2],cols[ai+3]].map(x=>(x||"").trim()).filter(Boolean).join(" - ");   // what you say/show - what the child says/does
