@@ -536,12 +536,14 @@ const TPROG=[
   ["negation","Negation (which is not/oddity)","\"Which one is not a fruit?\", odd one out",null,()=>"labels negation (which is not, odd one out)"],
   ["clock","Clock/time","big hand, small hand, o'clock",null,()=>"labels clock and time concepts"],
   ["zones","Emotional zones","blue, green, yellow, red zone",null,()=>"labels emotional zones"],
-  ["feelings","Internal states (self)","thirsty, hungry, sleepy, pain",null,()=>"labels internal states (self)"]
+  ["feelings","Internal states (self)","thirsty, hungry, sleepy, pain",null,()=>"labels internal states (self)"],
+  ["samediff","Same/different","\"Are these the same or different?\", \"different\"",null,()=>"labels things as same or different"]
 ];
-const TGROUPS=[["Tact - Basic",["reinf","objects","pictures","actpics","actions","body","clothes","famppl","fluency","naming5","numbers"]],["Tact - Intermediate",["adj","prep","places","assoc","yesno","picture","itemplace","placeitem","sounds","distant","nn_obj","nn_pic","obsname"]],["Tact - Advanced",["twocomp","adjnoun","pron","adv","carrier","threecomp","flex","describe","emoothers","social","spont"]],["Tact - FFC",["itemfeat","parts","func","funcitem","itemcat","catitems","catset","people","persfunc","funcpers"]],["Tact - Other",["absurd","negation","clock","zones","feelings"]]];
-const TCHIP={reinf:"Favourite Items",objects:"Common Objects",pictures:"Pictures (Nouns)",actpics:"Pictures (Verbs/Actions)",actions:"Ongoing Action (Self or Others)",body:"Body Parts",clothes:"Clothing",famppl:"Familiar People",fluency:"Tact Fluency",naming5:"Naming in under 5 trials",numbers:"Numbers",adj:"Adjectives",prep:"Prepositions",places:"Places (Familiar/Community)",assoc:"Associated Pictures",yesno:"Yes/No",picture:"Picture: Who/What",itemplace:"Item (Given Place)",placeitem:"Place (Given Item)",sounds:"Envt Sounds",distant:"Distant Tacts - Point and ask",nn_obj:"2-Word: Noun + Noun (Objects)",nn_pic:"2-Word: Noun + Noun (Pics)",obsname:"Observational Naming",twocomp:"2-Word: Noun + Verb",adjnoun:"2-Word: Adjective + Noun",pron:"Pronouns",adv:"Adverbs",carrier:"Carrier Phrases",threecomp:"3-Word Labels",flex:"Flexibility (Name, colour, do with, where)",describe:"Describing Pictures",emoothers:"Emotion (Others - Cued)",social:"Social Interactions",spont:"Spontaneous Labelling",itemfeat:"Item (Given Feature)",parts:"Feature (Given Item)",func:"Item (Given Function)",funcitem:"Function (Given Item)",itemcat:"Item (Given Category)",catitems:"Category (Given Items)",catset:"Category (Given Set)",people:"People (Community)",persfunc:"Person (Given Function)",funcpers:"Function (Given Person)",absurd:"Problem/Absurdities (Wrong/Missing)",negation:"Negation (Which is Not/Oddity)",clock:"Clock/Time",zones:"Emotional Zones",feelings:"Internal States (Self)"};
+const TGROUPS=[["Tact - Basic",["reinf","objects","pictures","actpics","actions","body","clothes","famppl","fluency","naming5","numbers"]],["Tact - Intermediate",["adj","prep","places","assoc","yesno","picture","itemplace","placeitem","sounds","distant","nn_obj","nn_pic","obsname","samediff"]],["Tact - Advanced",["twocomp","adjnoun","pron","adv","carrier","threecomp","flex","describe","emoothers","social","spont"]],["Tact - FFC",["itemfeat","parts","func","funcitem","itemcat","catitems","catset","people","persfunc","funcpers"]],["Tact - Other",["absurd","negation","clock","zones","feelings"]]];
+const TCHIP={reinf:"Favourite Items",objects:"Common Objects",pictures:"Pictures (Nouns)",actpics:"Pictures (Verbs/Actions)",actions:"Ongoing Action (Self or Others)",body:"Body Parts",clothes:"Clothing",famppl:"Familiar People",fluency:"Tact Fluency",naming5:"Naming in under 5 trials",numbers:"Numbers",adj:"Adjectives",prep:"Prepositions",places:"Places (Familiar/Community)",assoc:"Associated Pictures",yesno:"Yes/No",picture:"Picture: Who/What",itemplace:"Item (Given Place)",placeitem:"Place (Given Item)",sounds:"Envt Sounds",distant:"Distant Tacts - Point and ask",nn_obj:"2-Word: Noun + Noun (Objects)",nn_pic:"2-Word: Noun + Noun (Pics)",obsname:"Observational Naming",samediff:"Same/Different",twocomp:"2-Word: Noun + Verb",adjnoun:"2-Word: Adjective + Noun",pron:"Pronouns",adv:"Adverbs",carrier:"Carrier Phrases",threecomp:"3-Word Labels",flex:"Flexibility (Name, colour, do with, where)",describe:"Describing Pictures",emoothers:"Emotion (Others - Cued)",social:"Social Interactions",spont:"Spontaneous Labelling",itemfeat:"Item (Given Feature)",parts:"Feature (Given Item)",func:"Item (Given Function)",funcitem:"Function (Given Item)",itemcat:"Item (Given Category)",catitems:"Category (Given Items)",catset:"Category (Given Set)",people:"People (Community)",persfunc:"Person (Given Function)",funcpers:"Function (Given Person)",absurd:"Problem/Absurdities (Wrong/Missing)",negation:"Negation (Which is Not/Oddity)",clock:"Clock/Time",zones:"Emotional Zones",feelings:"Internal States (Self)"};
 // Note to parents for tacting: [encourage phrase, home example]
 const TGEN={
+  samediff:["say if things are the same or different","hold up two spoons, or a spoon and a cup, and ask \"Same or different?\""],
   famppl:["name familiar people","look at family photos and ask who it is"],
   fluency:["name things quickly and easily","flip through a picture book and name things together at a quick pace"],
   naming5:["learn new names quickly","name a new object a few times, then ask {him} what it is later"],
@@ -716,6 +718,7 @@ const RPROG=[
   ["r_pron","Pronouns","\"Touch my nose\", \"Give it to her\"",null,()=>"understands pronouns"],
   ["r_sounds","Environmental sounds","bell, ambulance, train, baby crying",null,()=>"finds what makes a sound"],
   ["r_emo","Emotions","\"Show me happy\", \"Who is sad?\"",null,()=>"finds feelings in pictures"],
+  ["r_same","Same/different","\"Show me the same\", \"Show me different\"",null,()=>"finds things that are the same or different"],
   ["r_goto","Go to person + action","give item, shake hand, say namaste",null,()=>"goes to a person to give, say or do something"],
   ["r_2step","2-step instructions","related, unrelated (environmental)",null,()=>"follows 2-step instructions"],
   ["r_3step","3-step instructions","related, unrelated (environmental)",null,()=>"follows 3-step instructions"],
@@ -729,9 +732,10 @@ const RPROG=[
   ["r_neg","Negation (which is not)","noun, class, feature, function",null,()=>"finds the one that is not"],
   ["r_clock","Clock/time","\"Show me 3 o'clock\"",null,()=>"finds clock times"]
 ];
-const RGROUPS=[["Receptive - Basic",["r_1step","r_gest","r_items","r_body","r_ppl","r_act"]],["Receptive - Intermediate",["r_adj","r_prep","r_pron","r_sounds","r_emo","r_goto"]],["Receptive - Advanced",["r_2step","r_3step","r_2char","r_cpic","r_seq","r_immer"]],["Receptive - FFC",["r_feat","r_func","r_cat"]],["Receptive - Other",["r_neg","r_clock"]]];
-const RCHIP={r_1step:"1-Step Instructions",r_gest:"Gestures/Hand Signals",r_items:"Select Items/Pictures",r_body:"Body Parts",r_ppl:"Familiar People",r_act:"Actions",r_adj:"Adjectives",r_prep:"Prepositions",r_pron:"Pronouns",r_sounds:"Environmental Sounds",r_emo:"Emotions",r_goto:"Go to Person + Action",r_2step:"2-Step Instructions",r_3step:"3-Step Instructions",r_2char:"Select by 2 Characteristics",r_cpic:"Items in Complex Picture",r_seq:"Sequencing",r_immer:"Listener Immersion",r_feat:"Item (Given Feature)",r_func:"Item (Given Function)",r_cat:"Item (Given Category)",r_neg:"Negation (Which is Not)",r_clock:"Clock/Time"};
+const RGROUPS=[["Receptive - Basic",["r_1step","r_gest","r_items","r_body","r_ppl","r_act"]],["Receptive - Intermediate",["r_adj","r_prep","r_pron","r_sounds","r_emo","r_same","r_goto"]],["Receptive - Advanced",["r_2step","r_3step","r_2char","r_cpic","r_seq","r_immer"]],["Receptive - FFC",["r_feat","r_func","r_cat"]],["Receptive - Other",["r_neg","r_clock"]]];
+const RCHIP={r_1step:"1-Step Instructions",r_gest:"Gestures/Hand Signals",r_items:"Select Items/Pictures",r_body:"Body Parts",r_ppl:"Familiar People",r_act:"Actions",r_adj:"Adjectives",r_prep:"Prepositions",r_pron:"Pronouns",r_sounds:"Environmental Sounds",r_emo:"Emotions",r_same:"Same/Different",r_goto:"Go to Person + Action",r_2step:"2-Step Instructions",r_3step:"3-Step Instructions",r_2char:"Select by 2 Characteristics",r_cpic:"Items in Complex Picture",r_seq:"Sequencing",r_immer:"Listener Immersion",r_feat:"Item (Given Feature)",r_func:"Item (Given Function)",r_cat:"Item (Given Category)",r_neg:"Negation (Which is Not)",r_clock:"Clock/Time"};
 const RGEN={
+  r_same:["find same and different","lay out a few spoons and one cup and ask \"Show me the different one\""],
   r_1step:["follow simple instructions","give one clear instruction at a time, like \"Bring your shoes\", and praise {him} when {he} does it"],
   r_gest:["follow hand signals","use a hand signal for sit, stand or come, and wait for {him} to respond"],
   r_items:["find things when you name them","ask \"Where is the spoon?\" at meals and let {him} point or bring it"],
@@ -1115,7 +1119,7 @@ const FR={
          vp_maze:"mazes",vp_dots:"dot-to-dot pictures",vp_diff:"spot the difference",vp_hidden:"hidden pictures",vp_wks:"worksheets"},
      pnf:{},noEx:[]},
   rl:{lead:{"Receptive - Basic":"Follow simple instructions and find things","Receptive - Intermediate":"Understand describing words, position words, sounds and messages","Receptive - Advanced":"Follow longer instructions and listen carefully","Receptive - FFC":"Find things by feature, function and group","Receptive - Other":"Other listening skills"},
-     pn:{r_1step:"1-step instructions",r_gest:"hand signals",r_items:"items and pictures",r_body:"body parts",r_ppl:"familiar people",r_act:"actions",r_adj:"describing words",r_prep:"position words",r_pron:"pronouns",r_sounds:"sounds",r_emo:"feelings",r_goto:"going to a person to give, say or do something",
+     pn:{r_1step:"1-step instructions",r_gest:"hand signals",r_items:"items and pictures",r_body:"body parts",r_ppl:"familiar people",r_act:"actions",r_adj:"describing words",r_prep:"position words",r_pron:"pronouns",r_sounds:"sounds",r_emo:"feelings",r_same:"same and different",r_goto:"going to a person to give, say or do something",
          r_2step:"2-step instructions",r_3step:"3-step instructions",r_2char:"finding things with two features",r_cpic:"finding things in a busy picture",r_seq:"putting the steps of a routine in order",r_immer:"a mix of different instructions",r_feat:"things from a feature",r_func:"things from what they do",r_cat:"things from a group",r_neg:"finding the one that is not",r_clock:"clock times"},
      pnf:{},noEx:[]},
   v:{lead:{"Intraverbal - Basic":"Fill in familiar words","Intraverbal - Intermediate":"Answer questions about places and everyday things","Intraverbal - FFC":"Answer questions about features, functions and categories","Intraverbal - Advanced":"Answer more complex questions","Intraverbal - Other":"Answer counting and time questions"},
@@ -1136,7 +1140,7 @@ const FR={
      noEx:["calm","eye","spont"]},
   t:{lead:{"Tact - Basic":"Name things around {him}","Tact - Intermediate":"Describe and connect things","Tact - Advanced":"Use longer and richer labels","Tact - FFC":"Talk about features, functions and categories","Tact - Other":"Think and reason"},
      pn:{reinf:"favourite items",objects:"everyday objects",pictures:"pictures of objects",actpics:"actions in pictures",actions:"actions",body:"body parts",clothes:"clothes",famppl:"familiar people",fluency:"labelling fluently",naming5:"learning new names in under 5 tries",numbers:"numbers",
-         adj:"describing words",prep:"position words",places:"places",assoc:"things that go together",yesno:"answering yes/no questions",picture:"answering who/what questions about pictures",itemplace:"things found in a place",placeitem:"places from things found there",sounds:"sounds",distant:"things at a distance",nn_obj:"two objects together",nn_pic:"two pictures together",obsname:"learning names by watching",
+         adj:"describing words",prep:"position words",places:"places",assoc:"things that go together",yesno:"answering yes/no questions",picture:"answering who/what questions about pictures",itemplace:"things found in a place",placeitem:"places from things found there",sounds:"sounds",distant:"things at a distance",nn_obj:"two objects together",nn_pic:"two pictures together",obsname:"learning names by watching",samediff:"same and different",
          twocomp:"two-word labels (noun + verb)",adjnoun:"two-word labels (describing word + noun)",pron:"pronouns",adv:"how-words",carrier:"phrases like \u201cI see a\u2026\u201d",threecomp:"three-word labels",flex:"describing one thing in different ways",describe:"describing pictures in sentences",emoothers:"how others feel",social:"social interactions",spont:"naming things without being asked",
          itemfeat:"objects from clues",parts:"features and parts of objects",func:"objects from what they do",funcitem:"what things are used for",itemcat:"items in a group",catitems:"categories",catset:"the category of a set",people:"community helpers",persfunc:"people from what they do",funcpers:"what people do",
          absurd:"spotting what is wrong or missing",negation:"finding the odd one out",clock:"telling time",zones:"emotional zones",feelings:"how {his} body feels"},
@@ -1443,6 +1447,7 @@ function pasteParseR(line){
   if(/2 characteristic|two characteristic|characteristics/.test(c))return R("r_2char");
   if(/sound/.test(c))return R("r_sounds",clean(tgt).replace(/\s*sounds?$/i,""));
   if(/hand signal|gesture/.test(c))return R("r_gest");
+  if(/\bsame\b|\bdifferent\b/.test(c))return R("r_same",clean(cat+(tgt?" "+tgt:"")));
   if(/adjective/.test(c))return R("r_adj");
   if(/preposition/.test(c))return R("r_prep",clean(tgt).replace(/^show me (the )?/i,""));
   if(/pronoun/.test(c))return R("r_pron");
@@ -1590,6 +1595,7 @@ function pasteParseT(line){
   if(/distant|point and ask/.test(c))return R("distant");
   if(/social/.test(c))return R("social");
   if(/spontan/.test(c))return R("spont");
+  if(/\bsame\b|\bdifferent\b/.test(c))return R("samediff");
   if(!c||/worksheet/.test(c))return {line,id:null};
   if(/yes\s*\/?\s*no/.test(c))return R("yesno");
   if(/community helper/.test(c)){if(/reverse|what does/.test(all))return R("funcpers");if(/\bwho\b/.test(all))return R("persfunc");return R("people");}
