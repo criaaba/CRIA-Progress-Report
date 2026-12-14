@@ -246,7 +246,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
       </div>
     </div>
   </header>
-  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-found">Foundational</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button><button type="button" data-jump="s-rec">Receptive</button><button type="button" data-jump="s-vis">Visual</button><button type="button" data-jump="s-coop">Cooperation</button><button type="button" data-jump="s-pa">Pre-Academic</button><button type="button" data-jump="s-soc">Social</button></nav>
+  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-found">Foundational</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button><button type="button" data-jump="s-rec">Receptive</button><button type="button" data-jump="s-vis">Visual</button><button type="button" data-jump="s-coop">Cooperation</button><button type="button" data-jump="s-pa">Pre-Academic</button><button type="button" data-jump="s-soc">Social</button><button type="button" data-jump="s-play">Play</button></nav>
 
   <div class="step" data-step="details" data-label="Details">
   <section class="card" id="s-details">
@@ -355,7 +355,7 @@ const PGROUPS=[["Requesting Behaviours",["calm","eye","spont"]],["Mand - Basic",
 const CHIP={calm:"Calm body (no grabbing)",eye:"Social referencing while requesting (eye contact)",spont:"Spontaneous requesting (independent requests)",items:"Item/Activity",actions:"Action",attention:"Attention",help:"Help",brk:"Break/Stop",more:"More",a2_nv:"2-Word: Noun + Verb",a2_an:"2-Word: Attention + Noun",a2_av:"2-Word: Attention + Verb",a3_aan:"3-Word: Attention + Adjective + Noun",a3_anv:"3-Word: Attention + Noun + Verb",q_what:"What",q_where:"Where",q_when:"When",q_who:"Who",q_which:"Which",q_how:"How",q_why:"Why",q_aux:"Do/Can/Does/Will",g_adj:"Adjectives",g_prep:"Prepositions",g_pron:"Pronouns",g_adv:"Adverbs",permission:"Permission",future:"Future Items/Activities",general:"Peers/New People"};
 const PK={};PROG.forEach(p=>PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4]});
 const MONTHS=["June","July","August","September","October","November","December"].map(m=>m+" 2026");
-const AREAS=[["found2","Foundational Skills (Attending, Joint Attention & Visual Tracking)"],["mand","Mand (Requesting)"],["tact","Tact (Labelling)"],["imit","Imitation (Motor & Vocal)"],["iv","Intraverbal (Answering & Conversation)"],["rec","Receptive (Listening & Understanding)"],["visual","Visual Performance (Matching, Puzzles & Patterns)"],["coop","Cooperation & Tolerance"],["ready","Pre-Academic/Worksheet (Pen-and-Paper Skills)"],["social","Social Skills (Playing & Interacting with Others)"],["play","Expanding Play Skills (Social Play, Object Play etc.)"],["acad2","Academic Skills (Math, English, Writing etc.)"],["hots","Higher-Order Thinking Skills (HOTS)"],["prevoc","Pre-Vocational Skills"],["behav","Behavior Support"]];
+const AREAS=[["found2","Foundational Skills (Attending, Joint Attention & Visual Tracking)"],["mand","Mand (Requesting)"],["tact","Tact (Labelling)"],["imit","Imitation (Motor & Vocal)"],["iv","Intraverbal (Answering & Conversation)"],["rec","Receptive (Listening & Understanding)"],["visual","Visual Performance (Matching, Puzzles & Patterns)"],["coop","Cooperation & Tolerance"],["ready","Pre-Academic/Worksheet (Pen-and-Paper Skills)"],["social","Social Skills (Playing & Interacting with Others)"],["play","Expanding Play Skills (Object Play, Pretend Play & Leisure)"],["acad2","Academic Skills (Math, English, Writing etc.)"],["hots","Higher-Order Thinking Skills (HOTS)"],["prevoc","Pre-Vocational Skills"],["behav","Behavior Support"]];
 const OLDAR=["lang","found","social","visual","play","acad","behav"];
 const DAYS=[["M","Mon"],["T","Tue"],["W","Wed"],["Th","Thu"],["Fr","Fri"],["Sa","Sat"],["Su","Sun"]];
 const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -364,7 +364,7 @@ const $=id=>document.getElementById(id);
 const KEY="cria-manding-targets-v1";
 const has=v=>v!==null&&v!==undefined&&v!=="";
 function blankM(){return{mode:{},len:{},p:{},oth:[{},{},{}],off:{},gx:{},goals:["","",""]};}
-function blank(){return{i:blankM(),v:blankM(),rl:blankM(),vp:blankM(),co:blankM(),pa:blankM(),so:blankM(),fo:blankM(),sm:"",sy:"",child:"",age:"",gender:"",days:{},hrs:0,setting:"",ar:{},ps:1,pe:6,ther:"",t2:"",t3:"",sup:"",m:blankM(),t:blankM()};}
+function blank(){return{i:blankM(),v:blankM(),rl:blankM(),vp:blankM(),co:blankM(),pa:blankM(),so:blankM(),fo:blankM(),pl:blankM(),sm:"",sy:"",child:"",age:"",gender:"",days:{},hrs:0,setting:"",ar:{},ps:1,pe:6,ther:"",t2:"",t3:"",sup:"",m:blankM(),t:blankM()};}
 function normalizeForm(F){
   if(!F||typeof F!=="object")F=blank();
   const B=blank();Object.keys(B).forEach(k=>{if(F[k]===undefined)F[k]=B[k];});
@@ -376,7 +376,7 @@ function normalizeForm(F){
   if(!F.vp||!F.vp.p)F.vp=blankM();
   if(!F.co||!F.co.p)F.co=blankM();
   if(!F.pa||!F.pa.p)F.pa=blankM();
-  ["m","t","i","v","rl","vp","co","pa","so","fo"].forEach(k=>{F[k]=Object.assign(blankM(),F[k]);});   // fill any missing parts
+  ["m","t","i","v","rl","vp","co","pa","so","fo","pl"].forEach(k=>{F[k]=Object.assign(blankM(),F[k]);});   // fill any missing parts
   [["vp_maze","pa_maze"],["vp_diff","pa_diff"]].forEach(([a,b])=>{const r=F.vp.p[a];if(r){if(r.on&&!(F.pa.p[b]&&F.pa.p[b].on))F.pa.p[b]=r;delete F.vp.p[a];}});   // moved from Visual
   if(F.vp.p.vp_wks){const r=F.vp.p.vp_wks;if(r.on){const i=F.pa.oth.findIndex(o=>!o.name);const o={name:"Worksheets",own:{on:true,ex:(r.own&&r.own.ex)||""},help:{}};if(i>=0)F.pa.oth[i]=o;else F.pa.oth.push(o);}delete F.vp.p.vp_wks;}
   // older forms: "Help / Break / Stop / More" was one skill; split it into the new goals
@@ -990,6 +990,46 @@ const FOGEN={
   fo_shell:["find hidden things","hide a treat under one of two cups, mix slowly, and let {him} find it"],
   fo_scan:["look at all the choices","lay out 3–4 things and ask {him} to choose after looking at all of them"]
 };
+const PLPROG=[
+  ["pl_explore","Explores toys","looks at, touches and shakes new toys",null,()=>"explores toys"],
+  ["pl_cause","Cause-and-effect toys","pop-up toys, push-buttons, wind-ups",null,()=>"plays with cause-and-effect toys"],
+  ["pl_func","Functional play","pushes a car, rolls a ball, puts a spoon in a cup",null,()=>"plays with toys the way they are meant to be used"],
+  ["pl_variety","Plays with a variety of toys","not just one favourite toy",null,()=>"plays with a variety of toys"],
+  ["pl_stack","Stacking & nesting","stacking cups, ring stackers",null,()=>"stacks and nests toys"],
+  ["pl_build","Building","blocks, Lego, Duplo",null,()=>"builds with blocks"],
+  ["pl_sorter","Shape sorters & posting","posts shapes or coins into slots",null,()=>"uses shape sorters"],
+  ["pl_draw","Drawing & colouring for fun","scribbles, colours a picture",null,()=>"draws and colours for fun"],
+  ["pl_pretend","Pretend with real-looking toys","feeds a doll, stirs a pot",null,()=>"pretends with toys"],
+  ["pl_subst","Pretend using substitutes","uses a block as a phone",null,()=>"pretends one thing is another"],
+  ["pl_seq","Pretend play sequences","cooks, then serves, then eats",null,()=>"plays out short pretend stories"],
+  ["pl_role","Role play","doctor, shopkeeper, teacher",null,()=>"takes on pretend roles"],
+  ["pl_indep","Plays independently (duration)","plays alone for 5 minutes",null,()=>"plays on {his} own"],
+  ["pl_approp","Plays appropriately","no mouthing, throwing or only lining up",null,()=>"plays with toys appropriately"],
+  ["pl_outdoor","Outdoor play","swing, slide, see-saw",null,()=>"enjoys outdoor play"],
+  ["pl_leisure","Leisure activities","looks at books, listens to music, sings",null,()=>"enjoys leisure activities"],
+  ["pl_tidy","Puts toys away","puts toys back in the box after play",null,()=>"puts toys away"]
+];
+const PLGROUPS=[["Play - Early (Exploring & Cause-Effect)",["pl_explore","pl_cause","pl_func","pl_variety"]],["Play - Constructive",["pl_stack","pl_build","pl_sorter","pl_draw"]],["Play - Pretend",["pl_pretend","pl_subst","pl_seq","pl_role"]],["Play - Independent & Leisure",["pl_indep","pl_approp","pl_outdoor","pl_leisure","pl_tidy"]]];
+const PLCHIP={pl_explore:"Explores Toys",pl_cause:"Cause-and-Effect Toys",pl_func:"Functional Play",pl_variety:"Plays with a Variety of Toys",pl_stack:"Stacking & Nesting",pl_build:"Building",pl_sorter:"Shape Sorters & Posting",pl_draw:"Drawing & Colouring for Fun",pl_pretend:"Pretend with Real-Looking Toys",pl_subst:"Pretend Using Substitutes",pl_seq:"Pretend Play Sequences",pl_role:"Role Play",pl_indep:"Plays Independently (Duration)",pl_approp:"Plays Appropriately",pl_outdoor:"Outdoor Play",pl_leisure:"Leisure Activities",pl_tidy:"Puts Toys Away"};
+const PLGEN={
+  pl_explore:["explore new toys","put out one new toy at a time and let {him} look, touch and shake it"],
+  pl_cause:["play with cause-and-effect toys","show {him} how a pop-up or push-button toy works, then wait for {him} to try"],
+  pl_func:["use toys the right way","show {him} how to push a car or roll a ball, then play together"],
+  pl_variety:["try different toys","rotate toys each week so {he} plays with new ones"],
+  pl_stack:["stack and nest","use cups or bowls from the kitchen for stacking"],
+  pl_build:["build","build a simple tower together and let {him} add blocks"],
+  pl_sorter:["use shape sorters","post coins into a piggy bank or shapes into a box"],
+  pl_draw:["draw and colour","keep crayons and paper where {he} can reach them"],
+  pl_pretend:["pretend with toys","feed a doll or teddy together at mealtime"],
+  pl_subst:["pretend one thing is another","use a banana or a block as a pretend phone"],
+  pl_seq:["play out short pretend stories","cook, serve and eat a pretend meal together"],
+  pl_role:["take on pretend roles","play doctor or shopkeeper with simple props"],
+  pl_indep:["play on {his} own","set up a favourite activity and step back for a few minutes"],
+  pl_approp:["play with toys appropriately","praise {him} when {he} plays with toys the way they are meant to be used"],
+  pl_outdoor:["enjoy outdoor play","visit the park regularly and try the swing, slide and see-saw"],
+  pl_leisure:["enjoy books and music","read a short picture book or sing songs together daily"],
+  pl_tidy:["put toys away","sing a tidy-up song and put toys away together after play"]
+};
 const AR={
   m:{k:"m",sec:"s-mand",paste:"mands",behav:["calm","eye","spont"],title:"Manding (Requesting)",short:"Manding",required:true,prog:PROG,groups:PGROUPS,chip:CHIP,gen:GEN,mergeQ:true,
      q1:n=>"1. How does "+n+" currently request items/activities/actions etc.?",
@@ -1032,6 +1072,11 @@ const AR={
      titlePrefix:()=>"",
      noteWhen:"short, fun table-time at home",
      noteEnd:"keep paper activities short and fun, and praise {him} for finishing on {his} own."},
+  pl:{k:"pl",sec:"s-play",paste:"play skills targets",behav:[],title:"Expanding Play Skills (Object Play, Pretend Play & Leisure)",short:"Play",required:false,prog:PLPROG,groups:PLGROUPS,chip:PLCHIP,gen:PLGEN,mergeQ:false,
+     q1:()=>"",q1groups:[],howHead:n=>"",q1s(){return "";},
+     titlePrefix:()=>"",
+     noteWhen:"playtime at home and outings",
+     noteEnd:"when {he} plays with a toy in a new way on {his} own, join in and praise {him} so play keeps growing."},
   fo:{k:"fo",sec:"s-found",paste:"foundational skills targets",behav:[],title:"Foundational Skills (Attending, Joint Attention & Visual Tracking)",short:"Foundational",required:false,prog:FOPROG,groups:FOGROUPS,chip:FOCHIP,gen:FOGEN,mergeQ:false,
      q1:()=>"",q1groups:[],howHead:n=>"",q1s(){return "";},
      titlePrefix:()=>"",
@@ -1048,9 +1093,9 @@ const AR={
      noteWhen:"meals, car rides and bedtime",
      noteEnd:"when {he} answers on {his} own, show interest and keep the chat going. Let {him} practise with family, friends and new people too."}
 };
-const AL=[AR.fo,AR.m,AR.t,AR.i,AR.v,AR.rl,AR.vp,AR.co,AR.pa,AR.so];
-AR.m.pre="mand";AR.t.pre="tact";AR.i.pre="imitation";AR.v.pre="intraverbal";AR.rl.pre="receptive";AR.vp.pre="visual";AR.co.pre="cooperation";AR.pa.pre="pre-?academic";AR.so.pre="social";AR.fo.pre="foundational";
-const AREA_RX=/^(mand|tact|imitation|intraverbal|receptive|visual|visual performance|cooperation|cooperation & tolerance|pre-?academic|pre-?academic\/worksheet|social|social skills|foundational|foundational skills)$/i,PROG_RX=/^(mand|tact|imitation|intraverbal|receptive|visual|cooperation|pre-?academic|social|foundational)\s+-\s*\S/i;
+const AL=[AR.fo,AR.m,AR.t,AR.i,AR.v,AR.rl,AR.vp,AR.co,AR.pa,AR.so,AR.pl];
+AR.m.pre="mand";AR.t.pre="tact";AR.i.pre="imitation";AR.v.pre="intraverbal";AR.rl.pre="receptive";AR.vp.pre="visual";AR.co.pre="cooperation";AR.pa.pre="pre-?academic";AR.so.pre="social";AR.fo.pre="foundational";AR.pl.pre="(expanding )?play";
+const AREA_RX=/^(mand|tact|imitation|intraverbal|receptive|visual|visual performance|cooperation|cooperation & tolerance|pre-?academic|pre-?academic\/worksheet|social|social skills|foundational|foundational skills|play|expanding play skills)$/i,PROG_RX=/^(mand|tact|imitation|intraverbal|receptive|visual|cooperation|pre-?academic|social|foundational|play)\s+-\s*\S/i;
 function areaOfName(n){return AL.find(X=>new RegExp("^"+X.pre,"i").test((n||"").trim()))||null;}
 AL.forEach(A=>{A.PK={};A.prog.forEach(p=>A.PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4],hph:p[5]});});
 function D(A){return F[A.k];}
@@ -1204,6 +1249,10 @@ function noteText(A){const X=D(A);return (typeof X.genEdit==="string"?X.genEdit:
 // ===== Parent-friendly Skill Status (Word report) =====
 // Plain-English lead for each skill group, and a short parent name for each skill
 const FR={
+  pl:{lead:{"Play - Early (Exploring & Cause-Effect)":"Explore and use toys","Play - Constructive":"Build and create","Play - Pretend":"Use imagination in play","Play - Independent & Leisure":"Play on {his} own and enjoy free time"},
+     pn:{pl_explore:"exploring toys",pl_cause:"cause-and-effect toys",pl_func:"using toys the way they are meant",pl_variety:"playing with a variety of toys",pl_stack:"stacking and nesting",pl_build:"building",pl_sorter:"shape sorters",pl_draw:"drawing and colouring",
+         pl_pretend:"pretending with toys",pl_subst:"pretending one thing is another",pl_seq:"short pretend stories",pl_role:"pretend roles",pl_indep:"playing on {his} own",pl_approp:"playing with toys appropriately",pl_outdoor:"outdoor play",pl_leisure:"books, music and songs",pl_tidy:"putting toys away"},
+     pnf:{},noEx:[]},
   fo:{lead:{"Foundational - Attending":"Pay attention to people","Foundational - Joint Attention (Responding)":"Look where others show","Foundational - Joint Attention (Initiating)":"Share interest with others","Foundational - Visual Tracking":"Follow things with the eyes"},
      pn:{fo_name:"responding to {his} name",fo_eye:"eye contact",fo_speaker:"looking at the person speaking",fo_named:"looking at people when they are named",fo_point:"following a point",fo_gaze:"following where others look",fo_where:"looking where shown",fo_shown:"looking when told \"look\"",
          fo_shift:"looking between a thing and a person to share it",fo_show:"showing things to others",fo_pointshare:"pointing to share",fo_bring:"bringing things to share",fo_track:"following moving things",fo_midline:"following things across the middle",fo_shell:"finding a hidden item after the cups are mixed",fo_scan:"looking across all the choices"},
@@ -1292,7 +1341,7 @@ function shortEx(ex,id,k){
   if(k==="v")return shortExV(ex);
   if(k==="pa")return shortExS(ex).filter(x=>!/^(work\s*sheets?|\d+ work\s*sheets?)$/i.test(x)).map(x=>x.replace(/^new worksheets?$/i,"including new worksheets"));
   if(k==="fo")return shortExFO(ex);
-  if(k==="rl"||k==="vp"||k==="co"||k==="so")return shortExS(ex);
+  if(k==="rl"||k==="vp"||k==="co"||k==="so"||k==="pl")return shortExS(ex);
   const nest=["parts","featgiven"].includes(id),whOk=k!=="m";
   if(!ex)return [];
   const parts=[];let depth=0,cur="";
@@ -1360,6 +1409,7 @@ function goalId(A,goal,prog){
   const id=GMAP[A.k][normG(goal)];if(id)return id;
   if(A.k==="i"){const r=pasteParseI(goal+"\t"+goal);return r&&r.id||null;}
   if(A.k==="v"){const r=pasteParseV(goal+"\t"+goal);return r&&r.id||null;}
+  if(A.k==="pl"){const r=pasteParsePL(goal+"\t"+goal);return r&&r.id||null;}
   if(A.k==="fo"){const r=pasteParseFO(goal+"\t"+goal);return r&&r.id||null;}
   if(A.k==="so"){const r=pasteParseSO(goal+"\t"+goal);return r&&r.id||null;}
   if(A.k==="pa"){const r=pasteParsePA(goal+"\t"+goal);return r&&r.id||null;}
@@ -1450,7 +1500,7 @@ function pasteBox(A){const k=A.k,eg=k==="i"?"<i>Brain Gym · touch knee cross</i
   return '<details class="paste"><summary>Shortcut: paste a list of '+A.paste+'</summary><p class="hint">'+(k!=="x"?'In the <b>Maintenance Sheet</b>, select the rows (from <i>Added By</i> to <i>Month Mastered</i>, all columns), copy, and paste them below. Only <b>'+(A.k==="pa"?"Pre-Academic":cap(A.pre))+'</b> rows mastered within this report\u2019s period are added. Check the preview, then tap <b>Add to report</b>.':'Copy the list (e.g. your maintenance list) from your data sheet, one per line (e.g. '+eg+'), and paste it below. Check the preview, then tap <b>Add to report</b>.')+'</p><textarea class="genta plain" id="'+k+'-pastein" data-pin="'+k+'" rows="5" placeholder="Paste here"></textarea><p class="sublab">Everything pasted is added as <b>Mastered</b>. Lines that say "with prompt" are added too, marked <b>(with prompt)</b> and flagged ⚠ so you can decide.</p><div id="'+k+'-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" data-padd="'+k+'" id="'+k+'-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" data-pclr="'+k+'">Clear box</button></div><p class="hint" id="'+k+'-pastemsg" style="color:var(--ok)"></p></details>';}
 function pasteRows(A){
   const fix=A.pfix||{};
-  return ($(A.k+"-pastein").value||"").split(/\r?\n/).map({m:pasteParse,t:pasteParseT,i:pasteParseI,v:pasteParseV,rl:pasteParseR,vp:pasteParseVP,co:pasteParseCO,pa:pasteParsePA,so:pasteParseSO,fo:pasteParseFO}[A.k]).filter(Boolean).map(r=>{
+  return ($(A.k+"-pastein").value||"").split(/\r?\n/).map({m:pasteParse,t:pasteParseT,i:pasteParseI,v:pasteParseV,rl:pasteParseR,vp:pasteParseVP,co:pasteParseCO,pa:pasteParsePA,so:pasteParseSO,fo:pasteParseFO,pl:pasteParsePL}[A.k]).filter(Boolean).map(r=>{
     if(r.id||!fix[r.line])return r;
     if(fix[r.line]==="__skip")return Object.assign({},r,{skipped:true});
     const parts=r.line.split(/\t+|\s{2,}/).map(x=>x.trim()).filter(Boolean);
@@ -1714,6 +1764,41 @@ function pasteParsePA(line){
   if(/cut|paste/.test(c))return R("pa_cut");
   if(/circl|mark|tick/.test(c))return R("pa_circle");
   if(/match/.test(c))return R("pa_match");
+  return {line,id:null};
+}
+// Play: older lines (goal · target), e.g. "pretend play · feeding doll", "independent play · 5 min"
+function pasteParsePL(line){
+  if(!pasteParsePL.inner){pasteParsePL.inner=true;try{const sr=sheetRowOf(AR.pl,line);if(sr)return sr.skip?null:sr.row;}finally{pasteParsePL.inner=false;}}
+  const raw=line.replace(/ /g," ");if(!raw.trim())return null;
+  let parts=(raw.indexOf("\t")>=0?raw.split(/\t/):raw.split(/\s{2,}|\s*\|\s*/)).map(x=>x.trim());
+  if(/^(expanding )?play( skills)?$/i.test(parts[0]||""))parts=parts.slice(1);
+  let cat=(parts[0]||"").replace(/\s+/g," "),tgt=parts.slice(1).filter(Boolean).join(" ").replace(/\s+/g," ");line=raw.trim();
+  if(!cat&&tgt)cat=tgt;
+  const c=cat.toLowerCase(),t=tgt.toLowerCase(),all=c+" "+t;
+  const clean=x=>{x=(x||"").replace(/\s+/g," ").trim().replace(/[.\s]+$/,"");return x.toLowerCase();};
+  const prompt=!/without\s*(\w+\s*)?prompt/.test(all)&&/with\s*(\w+\s*)?prompts?|prompted/.test(all);
+  const R=id=>{const e=clean(tgt);if(!e)return {line,id:null,why:"no target written: add it in the sheet, or pick a skill below"};return {line,id,ex:e,prompt};};
+  if(!c)return {line,id:null};
+  if(/imitat|play chain|copy/.test(c))return {line,id:null,why:"copying play actions goes in Imitation (Imitation - Play)"};
+  if(/peer|friend|turn|shar|parallel|social/.test(c))return {line,id:null,why:"playing with other children goes in Social Skills"};
+  if(/puzzle/.test(all))return {line,id:null,why:"puzzles go in Visual Performance"};
+  if(/role/.test(all))return R("pl_role");
+  if(/substitut|as a phone|as phone/.test(all))return R("pl_subst");
+  if(/sequenc|story/.test(c))return R("pl_seq");
+  if(/pretend|doll|teddy|kitchen set|tea party/.test(all))return R("pl_pretend");
+  if(/cause|effect|pop.?up|wind.?up|button/.test(all))return R("pl_cause");
+  if(/explor/.test(all))return R("pl_explore");
+  if(/variety|different toys/.test(all))return R("pl_variety");
+  if(/stack|nest/.test(all))return R("pl_stack");
+  if(/sorter|posting|post /.test(all))return R("pl_sorter");
+  if(/build|block|lego|duplo/.test(all))return R("pl_build");
+  if(/draw|colou?r|scribbl/.test(all))return R("pl_draw");
+  if(/independ|alone|on (his|her) own|duration/.test(all))return R("pl_indep");
+  if(/appropriate|mouthing|lining/.test(all))return R("pl_approp");
+  if(/outdoor|swing|slide|see.?saw|park/.test(all))return R("pl_outdoor");
+  if(/leisure|book|music|song/.test(all))return R("pl_leisure");
+  if(/tidy|put away|puts? toys/.test(all))return R("pl_tidy");
+  if(/functional|car|ball|toy/.test(all))return R("pl_func");
   return {line,id:null};
 }
 // Foundational Skills: older lines (goal · target), e.g. "JA · look something & look person to show something", "Tracking · 3 glass 10-15 rotations"
