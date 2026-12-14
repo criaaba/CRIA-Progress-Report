@@ -218,6 +218,12 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
 .lg.sown{background:var(--l3);border-color:#639922}.lg.shelp{background:var(--l1);border-color:#BA7517}.lg.both{background:linear-gradient(90deg,var(--l3) 50%,var(--l1) 50%);border-color:#639922}.lg.todo{background:var(--blue-soft);border-color:var(--blue);position:relative}
 @media (max-width:520px){.prh .seg{margin-left:0;width:100%}.prh .seg .lvt{flex:1;justify-content:center}.lvlab{width:64px}}
 .instr ul{margin:4px 0 6px;padding-left:18px}
+.favrow{display:grid;grid-template-columns:1fr 150px 40px;gap:6px;align-items:center}
+@media (max-width:520px){.favrow{grid-template-columns:1fr 40px}.favrow select{grid-column:1;grid-row:2}.favlist{gap:14px}}
+.favrow input,.favrow select{min-height:42px}
+.favdel{min-height:42px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font-size:14px}
+.favlist{display:flex;flex-direction:column;gap:6px}
+.favprev{margin:0;padding-left:20px;font-size:14px}
 .paste{border:1.5px dashed var(--blue);border-radius:10px;padding:8px 12px;background:var(--blue-soft)}
 .paste summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--blue)}
 .paste[open]{display:flex;flex-direction:column;gap:8px}
@@ -246,7 +252,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
       </div>
     </div>
   </header>
-  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-found">Foundational</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button><button type="button" data-jump="s-rec">Receptive</button><button type="button" data-jump="s-vis">Visual</button><button type="button" data-jump="s-coop">Cooperation</button><button type="button" data-jump="s-pa">Pre-Academic</button><button type="button" data-jump="s-soc">Social</button><button type="button" data-jump="s-play">Play</button></nav>
+  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-fav">Enjoyed</button><button type="button" data-jump="s-found">Foundational</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button><button type="button" data-jump="s-rec">Receptive</button><button type="button" data-jump="s-vis">Visual</button><button type="button" data-jump="s-coop">Cooperation</button><button type="button" data-jump="s-pa">Pre-Academic</button><button type="button" data-jump="s-soc">Social</button><button type="button" data-jump="s-play">Play</button></nav>
 
   <div class="step" data-step="details" data-label="Details">
   <section class="card" id="s-details">
@@ -300,6 +306,23 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
     <p class="gl" style="margin-top:4px">Areas Worked On</p>
     <p class="hint">Tick every area worked on. Only ticked areas go in the report.</p>
     <div id="areas" class="areas2"></div>
+  </section>
+  </div>
+
+  <div class="step" data-step="fav" data-label="Enjoyed">
+  <section class="card" id="s-fav">
+    <h2 class="blue-h" id="fav-h">What the Child Enjoyed This Term</h2>
+    <p class="hint">Optional. Leave it empty to leave this part out of the report.</p>
+    <details class="paste"><summary>Shortcut: paste rows from the Favourites tab</summary><p class="hint">In the <b>Maintenance Sheet</b>, open the <b>Favourites</b> tab, select the rows (from <i>Added By</i> to <i>Month</i>, all columns), copy, and paste them below. Only rows dated within this report’s period are added.</p><textarea class="genta plain" id="fav-pastein" rows="5" placeholder="Paste here"></textarea><div id="fav-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" id="fav-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" id="fav-pasteclr">Clear box</button></div><p class="hint" id="fav-pastemsg" style="color:var(--ok)"></p></details>
+    <p class="gl" style="margin-top:4px">Favourites</p>
+    <p class="hint">Toys, activities, sensory play, songs or food the child kept choosing.</p>
+    <div class="favlist" id="fav-f"></div>
+    <button type="button" class="newbtn" data-favadd="f" style="align-self:flex-start">+ Add a favourite</button>
+    <p class="gl" style="margin-top:8px">New Things We Introduced</p>
+    <p class="hint">Something new the team tried this term, and how the child took to it.</p>
+    <div class="favlist" id="fav-n"></div>
+    <button type="button" class="newbtn" data-favadd="n" style="align-self:flex-start">+ Add a new thing</button>
+    <div id="fav-prev" hidden><p class="gl" style="margin-top:8px">What Parents Will Read</p><ul class="favprev" id="fav-prevlist"></ul></div>
   </section>
   </div>
 
@@ -364,7 +387,7 @@ const $=id=>document.getElementById(id);
 const KEY="cria-manding-targets-v1";
 const has=v=>v!==null&&v!==undefined&&v!=="";
 function blankM(){return{mode:{},len:{},p:{},oth:[{},{},{}],off:{},gx:{},goals:["","",""]};}
-function blank(){return{i:blankM(),v:blankM(),rl:blankM(),vp:blankM(),co:blankM(),pa:blankM(),so:blankM(),fo:blankM(),pl:blankM(),sm:"",sy:"",child:"",age:"",gender:"",days:{},hrs:0,setting:"",ar:{},ps:1,pe:6,ther:"",t2:"",t3:"",sup:"",m:blankM(),t:blankM()};}
+function blank(){return{i:blankM(),v:blankM(),rl:blankM(),vp:blankM(),co:blankM(),pa:blankM(),so:blankM(),fo:blankM(),pl:blankM(),sm:"",sy:"",child:"",age:"",gender:"",days:{},hrs:0,setting:"",ar:{},ps:1,pe:6,ther:"",t2:"",t3:"",sup:"",fav:{f:[],n:[]},m:blankM(),t:blankM()};}
 function normalizeForm(F){
   if(!F||typeof F!=="object")F=blank();
   const B=blank();Object.keys(B).forEach(k=>{if(F[k]===undefined)F[k]=B[k];});
@@ -391,7 +414,7 @@ function normalizeForm(F){
 let F;
 try{F=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){F=null;}
 F=normalizeForm(F);
-function save(){try{localStorage.setItem(KEY,JSON.stringify(F));}catch(e){}AL.forEach(renderNote);if($("care-ta"))renderCarePrev();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(F));}catch(e){}AL.forEach(renderNote);if($("care-ta"))renderCarePrev();if($("fav-h"))renderFavPrev();}
 const LVS=[["own","Mastered"],["help","With help"]];
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function joinList(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
@@ -482,6 +505,49 @@ function renderCarePrev(){
   $("care-hint").textContent=ed?"You edited this text, so changes above no longer update it. Tap \"Use suggested text\" to go back.":"Suggested text. You can edit it if needed.";
 }
 // ===== end care note =====
+// ===== What the child enjoyed (favourites + new things) =====
+const FAV_T=[["toy","Toy"],["act","Activity"],["sen","Sensory"],["song","Song"],["food","Food / snack"],["oth","Other"]];
+const FAV_R=[["","How did they take to it?"],["e","Enjoyed it"],["g","Getting used to it"],["x","Not interested yet"]];
+function FV(){if(!F.fav||typeof F.fav!=="object")F.fav={};const v=F.fav;if(!Array.isArray(v.f))v.f=[];if(!Array.isArray(v.n))v.n=[];return v;}
+function favName(t){t=(t||"").replace(/\s+/g," ").trim().replace(/^[-•*,.;:\s]+|[,.;:\s]+$/g,"");return t;}
+function favItem(x,song){let t=favName(x);if(!t)return "";t=t.replace(/^["'\u201c\u2018]+|["'\u201d\u2019]+$/g,"");
+  if(song)return "\u201c"+t+"\u201d";if(/^[A-Z][a-z]+([-\s]|$)/.test(t)&&!/^[A-Z][a-z-]+\s+[A-Z]/.test(t)&&!/[-\s][A-Z]/.test(t))t=t[0].toLowerCase()+t.slice(1);return t;}
+function favLists(){const v=FV(),ord=FAV_T.map(x=>x[0]),seen={};
+  const fav=v.f.filter(x=>favName(x.n)).slice().sort((a,b)=>ord.indexOf(a.t||"toy")-ord.indexOf(b.t||"toy")).map(x=>favItem(x.n,x.t==="song")).filter(t=>{const k=t.toLowerCase();if(seen[k])return false;seen[k]=1;return true;});
+  const lab={e:"enjoyed it",g:"getting used to it",x:"not interested yet"},s2={};
+  const nw=v.n.filter(x=>favName(x.n)).map(x=>favItem(x.n,false)+(lab[x.r]?" ("+lab[x.r]+")":"")).filter(t=>{const k=t.toLowerCase();if(s2[k])return false;s2[k]=1;return true;});
+  return {fav,nw};}
+function favReport(){const {fav,nw}=favLists(),o=[];if(fav.length)o.push(["Favourites",joinList(fav)+"."]);if(nw.length)o.push(["New things we introduced",joinList(nw)+"."]);return o;}
+function favTitle(){return "What "+(firstName()||"the Child")+" Enjoyed This Term";}
+function favRow(kind,x,i){const opts=kind==="f"?FAV_T:FAV_R,val=kind==="f"?(x.t||"toy"):(x.r||"");
+  return '<div class="favrow"><input type="text" maxlength="80" data-favn="'+kind+'|'+i+'" value="'+esc(x.n||"")+'" aria-label="'+(kind==="f"?"Favourite":"New thing")+' '+(i+1)+'" placeholder="'+(kind==="f"?"e.g. bubbles":"e.g. play-dough")+'"><select data-favs="'+kind+'|'+i+'" aria-label="'+(kind==="f"?"Type":"How the child took to it")+'">'+opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===val?" selected":"")+'>'+esc(o[1])+'</option>').join("")+'</select><button type="button" class="favdel" data-favdel="'+kind+'|'+i+'" aria-label="Remove">✕</button></div>';}
+function renderFav(){const v=FV();if(!$("fav-f"))return;
+  ["f","n"].forEach(k=>{if(!v[k].length)v[k].push(k==="f"?{n:"",t:"toy"}:{n:"",r:""});$("fav-"+k).innerHTML=v[k].map((x,i)=>favRow(k,x,i)).join("");});
+  renderFavPrev();}
+function renderFavPrev(){if(!$("fav-h"))return;$("fav-h").textContent=favTitle();const o=favReport();$("fav-prev").hidden=!o.length;
+  $("fav-prevlist").innerHTML=o.map(x=>'<li><b>'+esc(x[0])+':</b> '+esc(x[1])+'</li>').join("");}
+function favUsed(){return favReport().length>0;}
+// Favourites tab row: Added By | Item | Type | Favourite or New | Child's response | Date | Month
+function favParse(line){const c=line.split("\t").map(x=>x.trim());
+  const ki=c.findIndex((x,i)=>i>=1&&/^(favou?rite|new)\b/i.test(x));if(ki<1||/\bor\b/i.test(c[ki]))return null;
+  const it=ki>=2?c[ki-2]:c[ki-1],ty=ki>=2?c[ki-1]:"";
+  const isNew=/^new/i.test(c[ki]),resp=(c[ki+1]||"").toLowerCase(),month=((c.slice(ki+2).join(" ").match(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}\b/i))||[""])[0];
+  if(!favName(it))return {line,why:"no item"};
+  if(month&&reportMonths().indexOf(month.toLowerCase())<0)return {line,why:month+", outside this report’s period"};
+  const t=(FAV_T.find(x=>x[1].toLowerCase().split(/\W/)[0]===ty.toLowerCase().split(/\W/)[0])||["toy"])[0];
+  const r=/enjoy/.test(resp)?"e":/used|getting/.test(resp)?"g":/not|no\b/.test(resp)?"x":"";
+  return isNew?{line,kind:"n",n:favName(it),r}:{line,kind:"f",n:favName(it),t};}
+function favRows(){return ($("fav-pastein").value||"").split(/\r?\n/).filter(l=>l.trim()).map(favParse).filter(Boolean);}
+function renderFavPaste(added){const rows=favRows(),el=$("fav-pasteprev");if(!rows.length){el.innerHTML="";$("fav-pasteadd").disabled=true;return;}
+  const ok=rows.filter(r=>r.kind).length,rl={e:"enjoyed it",g:"getting used to it",x:"not interested yet"};
+  el.innerHTML='<p class="hint" style="margin:0 0 4px">'+ok+' of '+rows.length+(added?' lines added':' lines will be added')+'</p><ul class="pvl">'+rows.map(r=>r.kind?'<li>'+(added?'<b style="color:var(--ok)">✓</b> ':'')+'<b>'+(r.kind==="f"?"Favourite":"New")+'</b>: '+esc(r.n)+(r.kind==="f"?' ('+esc(FAV_T.find(x=>x[0]===r.t)[1].toLowerCase())+')':r.r?' ('+rl[r.r]+')':' <span class="pflag">⚠ no response: pick it below</span>')+'</li>':'<li class="bad"><span class="pl">'+esc(r.line.replace(/\t/g," · "))+'</span> ✗ '+esc(r.why)+'</li>').join("")+'</ul>';
+  $("fav-pasteadd").disabled=!ok||!!added;}
+function favPasteApply(){const v=FV(),rows=favRows().filter(r=>r.kind);let n=0;
+  ["f","n"].forEach(k=>{v[k]=v[k].filter(x=>favName(x.n));});
+  rows.forEach(r=>{const L=v[r.kind],ex=L.find(x=>favName(x.n).toLowerCase()===r.n.toLowerCase());
+    if(ex){if(r.kind==="n"&&r.r)ex.r=r.r;return;}L.push(r.kind==="f"?{n:r.n,t:r.t}:{n:r.n,r:r.r});n++;});
+  save();renderFav();renderFavPaste(true);$("fav-pastemsg").textContent=n?n+" added. Check the lists below.":"Nothing new to add: everything is already in the lists.";}
+// ===== end favourites =====
 // ===== Skill areas (Manding, Tacting): shared engine =====
 const TLEN=[["one","Single words","single words"],["two","2-word phrases","2-word phrases"],["three","3–4 word sentences","3–4 word sentences"],["long","Longer sentences","longer sentences"]];
 const WL=" while labelling";
@@ -1962,6 +2028,10 @@ document.addEventListener("click",e=>{
   if(d.ag){const[k,key]=d.ag.split("|"),X=F[k];X.off[key]=!X.off[key];save();renderGoals(AR[k]);refocus('[data-ag="'+d.ag+'"]');return;}
   if(d.cs){const c=C();if(!c.str[d.cs]&&careStrCount()>=4){const m=$("care-strmsg");m.textContent="You can tick up to 4. Untick one first.";m.hidden=false;return;}c.str[d.cs]=!c.str[d.cs];$("care-strmsg").hidden=true;save();renderCare();refocus('[data-cs="'+d.cs+'"]');return;}
   if(t.id==="care-reset"){delete C().edit;save();$("care-ta").value=careNote();renderCarePrev();return;}
+  if(d.favadd){const L=FV()[d.favadd];if(L.length<12){L.push(d.favadd==="f"?{n:"",t:"toy"}:{n:"",r:""});save();renderFav();refocus('[data-favn="'+d.favadd+'|'+(L.length-1)+'"]');}return;}
+  if(d.favdel){const[k,i]=d.favdel.split("|"),L=FV()[k];L.splice(+i,1);save();renderFav();return;}
+  if(t.id==="fav-pasteadd"){favPasteApply();return;}
+  if(t.id==="fav-pasteclr"){$("fav-pastein").value="";renderFavPaste();$("fav-pastemsg").textContent="";return;}
   if(d.padd){pasteApply(AR[d.padd]);return;}
   if(d.punfix){const[k,idx]=d.punfix.split("|"),A=AR[k],r=A._rows&&A._rows[+idx];if(r&&A.pfix)delete A.pfix[r.line];renderPastePrev(A);return;}
   if(d.pclr){const A=AR[d.pclr];$(A.k+"-pastein").value="";A.pasted=false;A.pfix={};renderPastePrev(A);$(A.k+"-pastemsg").textContent="";return;}
@@ -1972,8 +2042,11 @@ document.addEventListener("click",e=>{
 
 document.addEventListener("input",e=>{
   const t=e.target,d=t.dataset;
-  if(t.id==="f-child"){F.child=t.value;save();renderObj();AL.forEach(renderQ1);renderCare();return;}
+  if(t.id==="f-child"){F.child=t.value;save();renderObj();AL.forEach(renderQ1);renderCare();renderFavPrev();return;}
   if(t.id==="care-moment"){C().moment=t.value;save();return;}
+  if(d.favn){const[k,i]=d.favn.split("|"),x=FV()[k][+i];if(x){x.n=t.value;save();}return;}
+  if(d.favs){const[k,i]=d.favs.split("|"),x=FV()[k][+i];if(x){x[k==="f"?"t":"r"]=t.value;save();}return;}
+  if(t.id==="fav-pastein"){renderFavPaste();$("fav-pastemsg").textContent="";return;}
   if(t.id==="care-ta"){C().edit=t.value;save();return;}
   if(d.pfix){const[k,idx]=d.pfix.split("|"),A=AR[k],r=A._rows&&A._rows[+idx];if(r&&t.value){A.pfix=A.pfix||{};A.pfix[r.line]=t.value;renderPastePrev(A);}return;}
   if(d.pin){AR[d.pin].pasted=false;renderPastePrev(AR[d.pin]);$(d.pin+"-pastemsg").textContent="";return;}
@@ -1999,7 +2072,7 @@ let armed=false;
 function disarm(){if(armed){armed=false;$("clearAll").textContent="Clear form";$("clearAll").classList.remove("warn");}}
 $("clearAll").addEventListener("click",()=>{
   if(!armed){armed=true;$("clearAll").textContent="Tap again to clear";$("clearAll").classList.add("warn");return;}
-  disarm();F=blank();save();syncFields();renderAllAreas();renderCare();$("status").textContent="";window.scrollTo({top:0});
+  disarm();F=blank();save();syncFields();renderAllAreas();renderCare();renderFav();$("status").textContent="";window.scrollTo({top:0});
 });
 
 function done(ok,m){const s=$("status");s.textContent=m;s.className="status "+(ok?"ok":"bad");}
@@ -2028,6 +2101,7 @@ function validateAll(){
   if(!F.hrs){done(false,"Choose hours per day.");goTo($("f-hrs"));return false;}
   if(!chosenAreas().length){done(false,"Tick at least one area worked on.");goTo(document.querySelector("[data-ar]"));return false;}
   if(careUsed()&&typeof C().edit!=="string"&&careStrCount()<2){done(false,"Note by Care Team: tick 2–4 things the child brings to sessions.");goTo($("s-care"));return false;}
+  {const v=FV(),bi=v.n.findIndex(x=>favName(x.n)&&!x.r);if(bi>=0){done(false,favTitle()+": pick how "+(firstName()||"the child")+" took to \u201c"+favName(v.n[bi].n)+"\u201d.");goTo(document.querySelector('[data-favs="n|'+bi+'"]'));return false;}}
   for(const A of AL){
     if(!A.required&&!areaUsed(A))continue;const X=D(A);
     for(const [g,lab,list] of A.q1groups){if(!list.some(m=>(X[g]||{})[m[0]])){done(false,A.short+": tick at least one option under \""+lab+"\".");goTo($(A.k+"-q1"));return false;}}
@@ -2069,7 +2143,7 @@ $("loadFile").addEventListener("change",async e=>{
   if(!data||typeof data!=="object"||!("child" in data||"m" in data)){done(false,"That file isn't a saved CRIA report.");return;}
   const hasWork=F.child.trim()||AL.some(A=>skillCount(A)>0);
   if(hasWork&&!confirm("Replace what's in the form now with \u201c"+f.name+"\u201d?"))return;
-  F=normalizeForm(JSON.parse(JSON.stringify(data)));save();syncFields();renderAllAreas();renderCare();
+  F=normalizeForm(JSON.parse(JSON.stringify(data)));save();syncFields();renderAllAreas();renderCare();renderFav();
   AL.forEach(A=>{const b=$(A.k+"-pastein");if(b){b.value="";A.pasted=false;renderPastePrev(A);}});
   if(document.body.classList.contains("stepmode"))showStep(0);else window.scrollTo({top:0});
   done(true,"Loaded "+f.name+". Check the form, then Download Word.");
@@ -2126,6 +2200,7 @@ function buildDocx(){
   {const ca=chosenAreas(),half=Math.ceil(ca.length/2),colA=ca.slice(0,half),colB=ca.slice(half);
     if(ca.length<3)ca.forEach(a=>kids.push(bullet(a)));
     else kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:[7650,7650],borders:{top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none},rows:[new TableRow({children:[colA,colB].map(c=>new TableCell({borders:noB,margins:{top:0,bottom:0,left:0,right:120},children:c.length?c.map(x=>bullet(x)):[new Paragraph({children:[]})]}))})]}));}
+  {const fv=favReport();if(fv.length){kids.push(h(favTitle()));fv.forEach(([l,x])=>kids.push(p([run(l+": ",{bold:true}),run(x)],{bullet:{level:0},spacing:{after:60}})));}}
   AL.forEach((A,ai)=>{
     if(!A.required&&!areaUsed(A))return;
     kids.push(p(run(A.title,{bold:true,size:26,color:PURPLE}),{spacing:{before:280,after:100},border:{bottom:{style:BorderStyle.SINGLE,size:8,color:PURPLE,space:4}}}));
@@ -2179,6 +2254,6 @@ function goTo(el){if(!el)return;if(document.body.classList.contains("stepmode"))
   el.scrollIntoView({behavior:"smooth",block:"center"});if(/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(el.tagName))el.focus({preventScroll:true});}
 
 $("areas-root").innerHTML=AL.map(A=>'<div class="step" data-step="'+A.k+'" data-label="'+A.short+'">'+areaHTML(A)+'</div>').join("");
-syncFields();renderAllAreas();renderCare();setMode();
+syncFields();renderAllAreas();renderCare();renderFav();setMode();
 </script>
 </body></html>
