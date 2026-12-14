@@ -1332,6 +1332,17 @@ function sheetRowOf(A,line){
   const cols=line.replace(/\u00a0/g," ").split("\t");
   if(cols.length>=2&&cols.some(c=>/^goal$/i.test(c.trim())))return {skip:true};   // header row
   if(/^example/i.test((cols[0]||"").trim()))return {skip:true};
+  if(cols.some(c=>/^(your|suggested) goal$|you fill in|fills in by itself/i.test(c.trim())))return {skip:true};   // header rows
+  // Current sheet layout: Added By, Area, Your goal, Target, Intro, Mastery | Suggested goal, Level / Type, Month
+  const ai=cols.findIndex(c=>AREA_RX.test(c.trim()));
+  if(ai>=0&&cols.length>=ai+7&&!PROG_RX.test((cols[ai+1]||"").trim())){
+    const area=cols[ai].trim(),AA=areaOfName(area),sg=(cols[ai+5]||"").trim(),lev=(cols[ai+6]||"").trim();
+    if(!AA)return {row:{line:line.trim(),id:null,why:area+" row: this section is not on the website yet"}};
+    if(!sg)return {row:{line:line.trim(),id:null,why:"no suggested goal: pick the goal in the sheet first"}};
+    const gr=AA.groups.find(g=>normG(g[0].split(/\s+-\s+/).slice(1).join(" "))===normG(lev));
+    const goal=lev?sg.replace(new RegExp("\\s*\\("+lev.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\)$","i"),""):sg;
+    return {row:pasteSheetRow(A,line.trim(),[area,gr?gr[0]:"",goal,(cols[ai+2]||"").trim(),(cols[ai+7]||"").trim()],1)};
+  }
   const progs=AL.flatMap(X=>X.groups.map(g=>normG(g[0])));
   let pi=cols.findIndex(c=>PROG_RX.test(c.trim())&&progs.indexOf(normG(c))>=0);
   if(pi<0){const q=cols.findIndex(c=>PROG_RX.test(c.trim()));   // older program name, known goal
@@ -1362,7 +1373,7 @@ function pasteParse(line){
   return {line,id:null};
 }
 function pasteBox(A){const k=A.k,eg=k==="i"?"<i>Brain Gym · touch knee cross</i>, <i>FMI · 3 step delay</i>":k==="m"?"rows copied straight from the <b>Maintenance Sheet</b> (Added By to Mastery Date). Only Mand rows mastered in this report\u2019s period are added":"<i>Adjective · Soft</i>, <i>Function · T-shirt</i>, <i>Sound (with text prompt) · softly</i>";
-  return '<details class="paste"><summary>Shortcut: paste a list of '+A.paste+'</summary><p class="hint">'+(k!=="x"?'In the <b>Maintenance Sheet</b>, select the rows (from <i>Added By</i> to <i>Mastery Date</i>, or just <i>Program, Goal, Target</i>), copy, and paste them below. Only <b>'+(A.k==="pa"?"Pre-Academic":cap(A.pre))+'</b> rows mastered within this report\u2019s period are added. Check the preview, then tap <b>Add to report</b>.':'Copy the list (e.g. your maintenance list) from your data sheet, one per line (e.g. '+eg+'), and paste it below. Check the preview, then tap <b>Add to report</b>.')+'</p><textarea class="genta plain" id="'+k+'-pastein" data-pin="'+k+'" rows="5" placeholder="Paste here"></textarea><p class="sublab">Everything pasted is added as <b>Mastered</b>. Lines that say "with prompt" are added too, marked <b>(with prompt)</b> and flagged ⚠ so you can decide.</p><div id="'+k+'-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" data-padd="'+k+'" id="'+k+'-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" data-pclr="'+k+'">Clear box</button></div><p class="hint" id="'+k+'-pastemsg" style="color:var(--ok)"></p></details>';}
+  return '<details class="paste"><summary>Shortcut: paste a list of '+A.paste+'</summary><p class="hint">'+(k!=="x"?'In the <b>Maintenance Sheet</b>, select the rows (from <i>Added By</i> to <i>Month Mastered</i>), copy, and paste them below. Only <b>'+(A.k==="pa"?"Pre-Academic":cap(A.pre))+'</b> rows mastered within this report\u2019s period are added. Check the preview, then tap <b>Add to report</b>.':'Copy the list (e.g. your maintenance list) from your data sheet, one per line (e.g. '+eg+'), and paste it below. Check the preview, then tap <b>Add to report</b>.')+'</p><textarea class="genta plain" id="'+k+'-pastein" data-pin="'+k+'" rows="5" placeholder="Paste here"></textarea><p class="sublab">Everything pasted is added as <b>Mastered</b>. Lines that say "with prompt" are added too, marked <b>(with prompt)</b> and flagged ⚠ so you can decide.</p><div id="'+k+'-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" data-padd="'+k+'" id="'+k+'-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" data-pclr="'+k+'">Clear box</button></div><p class="hint" id="'+k+'-pastemsg" style="color:var(--ok)"></p></details>';}
 function pasteRows(A){
   const fix=A.pfix||{};
   return ($(A.k+"-pastein").value||"").split(/\r?\n/).map({m:pasteParse,t:pasteParseT,i:pasteParseI,v:pasteParseV,rl:pasteParseR,vp:pasteParseVP,co:pasteParseCO,pa:pasteParsePA,so:pasteParseSO}[A.k]).filter(Boolean).map(r=>{
