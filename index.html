@@ -225,6 +225,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
 .favlist{display:flex;flex-direction:column;gap:6px}
 .favprev{margin:0;padding-left:20px;font-size:14px}
 .paste{border:1.5px dashed var(--blue);border-radius:10px;padding:8px 12px;background:var(--blue-soft)}
+.allpaste{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .paste summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--blue)}
 .paste[open]{display:flex;flex-direction:column;gap:8px}
 .paste[open] summary{margin-bottom:6px}
@@ -306,6 +307,14 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
     <p class="gl" style="margin-top:4px">Areas Worked On</p>
     <p class="hint">Tick every area worked on. Only ticked areas go in the report.</p>
     <div id="areas" class="areas2"></div>
+    <div class="paste allpaste" id="s-allpaste">
+      <p class="gl" style="margin:0;color:var(--blue)">Shortcut: paste the whole Maintenance Sheet</p>
+      <p class="hint">Set the <b>Reporting Period</b> first. Then in the <b>Maintenance Sheet</b>, open the <b>Maintenance</b> tab, select everything (Ctrl+A, or ⌘A on a Mac), copy, and paste it below. Each row goes to its own section, the areas are ticked for you, and only rows mastered in this report’s period are used. (The Favourites tab is pasted in the <b>Enjoyed</b> step.)</p>
+      <textarea class="genta plain" id="all-pastein" rows="4" placeholder="Paste the whole Maintenance tab here"></textarea>
+      <div id="all-pasteprev"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" id="all-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" id="all-pasteclr">Clear box</button></div>
+      <p class="hint" id="all-pastemsg" style="color:var(--ok)"></p>
+    </div>
   </section>
   </div>
 
@@ -1595,6 +1604,38 @@ function renderPastePrev(A){
 function addTarget(cur,t){cur=(cur||"").trim();if(!t)return cur;if(!cur)return t;   // pasted targets are kept whole, separated by ";"
   const list=cur.split(/\s*;\s*/).concat(cur.split(/\s*[;,]\s*/)).map(x=>x.toLowerCase());
   return list.indexOf(t.toLowerCase())>=0?cur:cur+"; "+t;}
+// One paste for the whole Maintenance tab: split the rows by Area into each section's paste box
+function allSplit(){
+  const by={},out={none:0,outside:0,notSite:{}},months=reportMonths();
+  ($("all-pastein").value||"").split(/\r?\n/).forEach(line=>{
+    const cols=line.replace(/\u00a0/g," ").split("\t"),ai=cols.findIndex(c=>AREA_RX.test(c.trim()));
+    if(ai<0||cols.length<ai+8)return;   // colour key, TARGET and header rows, blank rows
+    const A=areaOfName(cols[ai].trim());
+    if(!A){out.notSite[cols[ai].trim()]=(out.notSite[cols[ai].trim()]||0)+1;return;}
+    const mon=(cols[ai+8]||"").trim().toLowerCase();
+    if(!mon){out.none++;return;}
+    if(months.indexOf(mon)<0){out.outside++;return;}
+    (by[A.k]=by[A.k]||[]).push(line);});
+  return {by,out};}
+function renderAllPaste(){
+  const {by,out}=allSplit(),el=$("all-pasteprev"),btn=$("all-pasteadd");
+  AL.forEach(A=>{const b=$(A.k+"-pastein");if(!b)return;const v=(by[A.k]||[]).join("\n");
+    if(A._fromAll||v){b.value=v;A._fromAll=!!v;A.pasted=false;A.pfix={};renderPastePrev(A);}});
+  const used=AL.filter(A=>by[A.k]);
+  if(!used.length&&!out.none&&!out.outside&&!Object.keys(out.notSite).length){el.innerHTML="";btn.disabled=true;return;}
+  let ok=0;const li=used.map(A=>{const rows=pasteRows(A),g=rows.filter(r=>r.id&&!r.skipped).length,b=rows.filter(r=>!r.id&&!r.skipped).length;ok+=g;
+    return '<li><b>'+esc(A.short)+'</b>: '+g+' target'+(g===1?'':'s')+(b?' · <b style="color:var(--err)">'+b+' need'+(b>1?'':'s')+' a decision</b> (in the '+esc(A.short)+' step)':'')+'</li>';});
+  const skip=[];if(out.outside)skip.push(out.outside+' mastered outside this report\u2019s period');if(out.none)skip.push(out.none+' with no mastery date yet');
+  Object.keys(out.notSite).forEach(n=>skip.push(out.notSite[n]+' '+n+' row'+(out.notSite[n]>1?'s':'')+' (this section is not on the website yet)'));
+  el.innerHTML=(used.length?'<ul class="pastelist">'+li.join("")+'</ul>':'<p class="hint">No rows mastered in this report\u2019s period. Check the Reporting Period.</p>')+(skip.length?'<p class="hint" style="margin:4px 0 0">Not used: '+esc(skip.join(" · "))+'.</p>':'');
+  btn.disabled=!ok;}
+function allPasteApply(){
+  const {by}=allSplit();let n=0;const need=[];
+  AL.forEach((A,i)=>{if(!by[A.k])return;const rows=pasteRows(A),g=rows.filter(r=>r.id&&!r.skipped).length;
+    if(g){F.ar[AREAS[i][0]]=true;pasteApply(A);n+=g;}
+    if(rows.some(r=>!r.id&&!r.skipped)){need.push(A.short);const d=$(A.k+"-pastein").closest("details");if(d)d.open=true;}});
+  save();renderAreas();renderAllPaste();
+  $("all-pastemsg").textContent="Added "+n+" target"+(n===1?"":"s")+" and ticked the areas they belong to."+(need.length?" Some rows still need a decision: open "+need.join(", ")+" and pick where each one goes.":" Check each section before downloading.");}
 function pasteApply(A){
   const k=A.k,def="own",rows=pasteRows(A),left=[];let n=0;const skills=new Set();
   rows.forEach(r=>{if(r.skipped)return;if(!r.id){left.push(r.line);return;}
@@ -2031,6 +2072,8 @@ document.addEventListener("click",e=>{
   if(d.favadd){const L=FV()[d.favadd];if(L.length<12){L.push(d.favadd==="f"?{n:"",t:"toy"}:{n:"",r:""});save();renderFav();refocus('[data-favn="'+d.favadd+'|'+(L.length-1)+'"]');}return;}
   if(d.favdel){const[k,i]=d.favdel.split("|"),L=FV()[k];L.splice(+i,1);save();renderFav();return;}
   if(t.id==="fav-pasteadd"){favPasteApply();return;}
+  if(t.id==="all-pasteadd"){allPasteApply();return;}
+  if(t.id==="all-pasteclr"){$("all-pastein").value="";renderAllPaste();$("all-pastemsg").textContent="";return;}
   if(t.id==="fav-pasteclr"){$("fav-pastein").value="";renderFavPaste();$("fav-pastemsg").textContent="";return;}
   if(d.padd){pasteApply(AR[d.padd]);return;}
   if(d.punfix){const[k,idx]=d.punfix.split("|"),A=AR[k],r=A._rows&&A._rows[+idx];if(r&&A.pfix)delete A.pfix[r.line];renderPastePrev(A);return;}
@@ -2047,6 +2090,7 @@ document.addEventListener("input",e=>{
   if(d.favn){const[k,i]=d.favn.split("|"),x=FV()[k][+i];if(x){x.n=t.value;save();}return;}
   if(d.favs){const[k,i]=d.favs.split("|"),x=FV()[k][+i];if(x){x[k==="f"?"t":"r"]=t.value;save();}return;}
   if(t.id==="fav-pastein"){renderFavPaste();$("fav-pastemsg").textContent="";return;}
+  if(t.id==="all-pastein"){renderAllPaste();$("all-pastemsg").textContent="";return;}
   if(t.id==="care-ta"){C().edit=t.value;save();return;}
   if(d.pfix){const[k,idx]=d.pfix.split("|"),A=AR[k],r=A._rows&&A._rows[+idx];if(r&&t.value){A.pfix=A.pfix||{};A.pfix[r.line]=t.value;renderPastePrev(A);}return;}
   if(d.pin){AR[d.pin].pasted=false;renderPastePrev(AR[d.pin]);$(d.pin+"-pastemsg").textContent="";return;}
@@ -2055,8 +2099,8 @@ document.addEventListener("input",e=>{
   if(t.id==="f-age"){t.value=t.value.replace(/[^\d.]/g,"");F.age=t.value;save();return;}
   if(t.id==="f-sm"){F.sm=t.value;save();return;}
   if(t.id==="f-sy"){F.sy=t.value;save();return;}
-  if(t.id==="f-ps"){F.ps=+t.value;save();renderObj();return;}
-  if(t.id==="f-pe"){F.pe=+t.value;save();renderObj();return;}
+  if(t.id==="f-ps"){F.ps=+t.value;save();renderObj();if($("all-pastein").value)renderAllPaste();return;}
+  if(t.id==="f-pe"){F.pe=+t.value;save();renderObj();if($("all-pastein").value)renderAllPaste();return;}
   if(t.id==="f-ther"){F.ther=t.value;save();return;}
   if(t.id==="f-sup"){F.sup=t.value;save();return;}
   if(t.id==="f-t2"){F.t2=t.value;save();return;}
@@ -2144,7 +2188,7 @@ $("loadFile").addEventListener("change",async e=>{
   const hasWork=F.child.trim()||AL.some(A=>skillCount(A)>0);
   if(hasWork&&!confirm("Replace what's in the form now with \u201c"+f.name+"\u201d?"))return;
   F=normalizeForm(JSON.parse(JSON.stringify(data)));save();syncFields();renderAllAreas();renderCare();renderFav();
-  AL.forEach(A=>{const b=$(A.k+"-pastein");if(b){b.value="";A.pasted=false;renderPastePrev(A);}});
+  AL.forEach(A=>{const b=$(A.k+"-pastein");if(b){b.value="";A.pasted=false;A._fromAll=false;renderPastePrev(A);}});$("all-pastein").value="";renderAllPaste();$("all-pastemsg").textContent="";
   if(document.body.classList.contains("stepmode"))showStep(0);else window.scrollTo({top:0});
   done(true,"Loaded "+f.name+". Check the form, then Download Word.");
 });
