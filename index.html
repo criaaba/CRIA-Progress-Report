@@ -246,7 +246,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
       </div>
     </div>
   </header>
-  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button><button type="button" data-jump="s-rec">Receptive</button><button type="button" data-jump="s-vis">Visual</button></nav>
+  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button><button type="button" data-jump="s-rec">Receptive</button><button type="button" data-jump="s-vis">Visual</button><button type="button" data-jump="s-coop">Cooperation</button></nav>
 
   <div class="step" data-step="details" data-label="Details">
   <section class="card" id="s-details">
@@ -364,7 +364,7 @@ const $=id=>document.getElementById(id);
 const KEY="cria-manding-targets-v1";
 const has=v=>v!==null&&v!==undefined&&v!=="";
 function blankM(){return{mode:{},len:{},p:{},oth:[{},{},{}],off:{},gx:{},goals:["","",""]};}
-function blank(){return{i:blankM(),v:blankM(),rl:blankM(),vp:blankM(),sm:"",sy:"",child:"",age:"",gender:"",days:{},hrs:0,setting:"",ar:{},ps:1,pe:6,ther:"",t2:"",t3:"",sup:"",m:blankM(),t:blankM()};}
+function blank(){return{i:blankM(),v:blankM(),rl:blankM(),vp:blankM(),co:blankM(),sm:"",sy:"",child:"",age:"",gender:"",days:{},hrs:0,setting:"",ar:{},ps:1,pe:6,ther:"",t2:"",t3:"",sup:"",m:blankM(),t:blankM()};}
 function normalizeForm(F){
   if(!F||typeof F!=="object")F=blank();
   const B=blank();Object.keys(B).forEach(k=>{if(F[k]===undefined)F[k]=B[k];});
@@ -374,6 +374,7 @@ function normalizeForm(F){
   if(!F.v||!F.v.p)F.v=blankM();
   if(!F.rl||!F.rl.p)F.rl=blankM();
   if(!F.vp||!F.vp.p)F.vp=blankM();
+  if(!F.co||!F.co.p)F.co=blankM();
   // older forms: "Help / Break / Stop / More" was one skill; split it into the new goals
   if(F.m&&F.m.p&&F.m.p.hbs){const h=F.m.p.hbs,o=h.own||{},m={help:"help",break:"brk",stop:"brk",more:"more"};
     if(h.on&&o.on)Object.keys(o.sub||{}).forEach(k=>{if(o.sub[k]&&m[k]&&!(F.m.p[m[k]]&&F.m.p[m[k]].on))F.m.p[m[k]]={on:true,own:{on:true,ex:o.ex||""},help:{}};});
@@ -809,6 +810,54 @@ const VPGEN={
   vp_hidden:["find hidden pictures","look for small things in busy picture books"],
   vp_wks:["do worksheets","do short colouring or cut-and-paste sheets together"]
 };
+const COPROG=[
+  ["co_accept","Accepts reinforcer from adult","takes a toy or snack offered",null,()=>"accepts rewards from an adult"],
+  ["co_approach","Approaches adult for reinforcer","comes to the adult holding a toy",null,()=>"comes to an adult for rewards"],
+  ["co_choose","Chooses from an array","picks 1 of 3–4 toys",null,()=>"chooses a reward from a group"],
+  ["co_praise","Works for praise (social reinforcer)","works for high-fives and \"well done\"",null,()=>"works for praise"],
+  ["co_token","Works for tokens","5-token board",null,()=>"works for tokens"],
+  ["co_come","Comes when called","comes from across the room",null,()=>"comes when called"],
+  ["co_walk","Walks with adult","holding hands, 30 count",null,()=>"walks with an adult"],
+  ["co_sit","Sits at table (duration)","sits for 5 / 10 min",null,()=>"sits at the table"],
+  ["co_look","Looks at materials/instructor","looks when the adult says \"look\"",null,()=>"looks at the materials or adult"],
+  ["co_group","Attends in a group","circle time with 2–3 children",null,()=>"attends in a group"],
+  ["co_wait","Waits for reinforcer (delay)","waits for 60 count",null,()=>"waits for rewards"],
+  ["co_no","Accepts no (No - Okay)","says \"okay\" and moves on",null,()=>"accepts \"no\" calmly"],
+  ["co_giveup","Gives up item/activity","hands back a toy when asked",null,()=>"gives up a toy or activity when asked"],
+  ["co_trans","Transitions between activities","moves from play to table work",null,()=>"moves between activities calmly"],
+  ["co_touch","Tolerates touch/physical help","hand-over-hand help, hair combing",null,()=>"accepts touch and physical help"],
+  ["co_sens","Tolerates sensory input","headphones, loud sounds, new textures",null,()=>"tolerates sounds and textures"],
+  ["co_new","Tolerates new tasks/materials","tries a new activity without protest",null,()=>"tries new tasks calmly"],
+  ["co_firstthen","First-then (task before reward)","\"First puzzle, then car\"",null,()=>"finishes a task before the reward"],
+  ["co_indep","Works independently (duration)","works alone for 5 min",null,()=>"works on {his} own"],
+  ["co_sched","Works for longer schedules","3–5 tasks before a reward",null,()=>"works for longer before a reward"],
+  ["co_visual","Follows a visual schedule","picture schedule for the session",null,()=>"follows a picture schedule"]
+];
+const COGROUPS=[["Cooperation - Reinforcers",["co_accept","co_approach","co_choose","co_praise","co_token"]],["Cooperation - Attending",["co_come","co_walk","co_sit","co_look","co_group"]],["Cooperation - Tolerance",["co_wait","co_no","co_giveup","co_trans","co_touch","co_sens","co_new"]],["Cooperation - Work Skills",["co_firstthen","co_indep","co_sched","co_visual"]]];
+const COCHIP={co_accept:"Accepts Reinforcer from Adult",co_approach:"Approaches Adult for Reinforcer",co_choose:"Chooses from an Array",co_praise:"Works for Praise (Social Reinforcer)",co_token:"Works for Tokens",co_come:"Comes When Called",co_walk:"Walks with Adult",co_sit:"Sits at Table (Duration)",co_look:"Looks at Materials/Instructor",co_group:"Attends in a Group",co_wait:"Waits for Reinforcer (Delay)",co_no:"Accepts No (No - Okay)",co_giveup:"Gives Up Item/Activity",co_trans:"Transitions Between Activities",co_touch:"Tolerates Touch/Physical Help",co_sens:"Tolerates Sensory Input",co_new:"Tolerates New Tasks/Materials",co_firstthen:"First-Then (Task before Reward)",co_indep:"Works Independently (Duration)",co_sched:"Works for Longer Schedules",co_visual:"Follows a Visual Schedule"};
+const COGEN={
+  co_accept:["accept rewards from you","offer a favourite snack or toy and enjoy it together"],
+  co_approach:["come to you for rewards","hold up a favourite toy and wait for {him} to come to you"],
+  co_choose:["choose what {he} wants","offer 2–3 snacks or toys and let {him} pick one"],
+  co_praise:["enjoy praise","give a high-five and say exactly what {he} did well"],
+  co_token:["work for tokens","use a simple sticker or star chart for small jobs at home"],
+  co_come:["come when called","call {his} name from another room and praise {him} when {he} comes"],
+  co_walk:["walk with you","hold hands on short walks and count together as you go"],
+  co_sit:["sit for activities","sit together for a short puzzle or book, a little longer each time"],
+  co_look:["look when you say \"look\"","say \"look\" before showing something interesting"],
+  co_group:["join in with others","include {him} in family games or prayers with everyone sitting together"],
+  co_wait:["wait calmly","say \"wait\" and count aloud before giving what {he} asked for"],
+  co_no:["accept \"no\"","say \"no\" calmly, offer something else, and praise {him} for saying \"okay\""],
+  co_giveup:["give things back","ask {him} to hand you a toy, then give it back quickly so {he} learns it returns"],
+  co_trans:["move between activities","give a 2-minute warning before changing activities"],
+  co_touch:["accept help and touch","tell {him} before you help, like \"I'm going to comb your hair now\""],
+  co_sens:["get used to sounds and textures","try headphones or new textures for short, fun times"],
+  co_new:["try new things","show a new activity yourself first, then invite {him} to try"],
+  co_firstthen:["finish a task before a reward","say \"First shoes, then park\" and keep your promise"],
+  co_indep:["work on {his} own","give {him} a short task like sorting spoons and step back"],
+  co_sched:["work a little longer for rewards","ask for 2–3 small jobs before a treat"],
+  co_visual:["follow a picture schedule","use pictures for the morning routine and let {him} tick each one off"]
+};
 const AR={
   m:{k:"m",sec:"s-mand",paste:"mands",behav:["calm","eye","spont"],title:"Manding (Requesting)",short:"Manding",required:true,prog:PROG,groups:PGROUPS,chip:CHIP,gen:GEN,mergeQ:true,
      q1:n=>"1. How does "+n+" currently request items/activities/actions etc.?",
@@ -841,15 +890,20 @@ const AR={
      titlePrefix:()=>"",
      noteWhen:"play, tidying up and daily routines",
      noteEnd:"when {he} finishes a puzzle or task on {his} own, praise {him} and give {him} a slightly harder one next time."},
+  co:{k:"co",sec:"s-coop",paste:"cooperation targets",behav:[],title:"Cooperation & Tolerance",short:"Cooperation",required:false,prog:COPROG,groups:COGROUPS,chip:COCHIP,gen:COGEN,mergeQ:false,
+     q1:()=>"",q1groups:[],howHead:n=>"",q1s(){return "";},
+     titlePrefix:()=>"",
+     noteWhen:"daily routines, outings and play",
+     noteEnd:"when {he} waits, accepts \"no\" or finishes a task calmly, praise {him} straight away so {he} knows exactly what {he} did well."},
   v:{k:"v",sec:"s-iv",paste:"intraverbal targets",behav:[],title:"Intraverbal (Answering & Conversation)",short:"Intraverbal",required:false,prog:VPROG,groups:VGROUPS,chip:VCHIP,gen:VGEN,mergeQ:false,
      q1:()=>"",q1groups:[],howHead:n=>"",q1s(){return "";},
      titlePrefix:()=>"",
      noteWhen:"meals, car rides and bedtime",
      noteEnd:"when {he} answers on {his} own, show interest and keep the chat going. Let {him} practise with family, friends and new people too."}
 };
-const AL=[AR.m,AR.t,AR.i,AR.v,AR.rl,AR.vp];
-AR.m.pre="mand";AR.t.pre="tact";AR.i.pre="imitation";AR.v.pre="intraverbal";AR.rl.pre="receptive";AR.vp.pre="visual";
-const AREA_RX=/^(mand|tact|imitation|intraverbal|receptive|visual)$/i,PROG_RX=/^(mand|tact|imitation|intraverbal|receptive|visual)\s*-\s*\S/i;
+const AL=[AR.m,AR.t,AR.i,AR.v,AR.rl,AR.vp,AR.co];
+AR.m.pre="mand";AR.t.pre="tact";AR.i.pre="imitation";AR.v.pre="intraverbal";AR.rl.pre="receptive";AR.vp.pre="visual";AR.co.pre="cooperation";
+const AREA_RX=/^(mand|tact|imitation|intraverbal|receptive|visual|cooperation)$/i,PROG_RX=/^(mand|tact|imitation|intraverbal|receptive|visual|cooperation)\s*-\s*\S/i;
 function areaOfName(n){return AL.find(X=>new RegExp("^"+X.pre,"i").test((n||"").trim()))||null;}
 AL.forEach(A=>{A.PK={};A.prog.forEach(p=>A.PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4],hph:p[5]});});
 function D(A){return F[A.k];}
@@ -1003,6 +1057,10 @@ function noteText(A){const X=D(A);return (typeof X.genEdit==="string"?X.genEdit:
 // ===== Parent-friendly Skill Status (Word report) =====
 // Plain-English lead for each skill group, and a short parent name for each skill
 const FR={
+  co:{lead:{"Cooperation - Reinforcers":"Enjoy and work for rewards","Cooperation - Attending":"Stay with an adult and pay attention","Cooperation - Tolerance":"Stay calm when things don\u2019t go {his} way","Cooperation - Work Skills":"Work steadily on tasks"},
+     pn:{co_accept:"accepting rewards from an adult",co_approach:"coming to an adult for rewards",co_choose:"choosing a reward from a group",co_praise:"working for praise",co_token:"working for tokens",co_come:"coming when called",co_walk:"walking with an adult",co_sit:"sitting at the table",co_look:"looking at the materials or adult",co_group:"attending in a group",
+         co_wait:"waiting for rewards",co_no:"accepting \u201cno\u201d",co_giveup:"giving up a toy or activity when asked",co_trans:"moving between activities",co_touch:"accepting touch and physical help",co_sens:"tolerating sounds and textures",co_new:"trying new tasks",co_firstthen:"finishing a task before the reward",co_indep:"working on {his} own",co_sched:"working longer before a reward",co_visual:"following a picture schedule"},
+     pnf:{},noEx:[]},
   vp:{lead:{"Visual - Basic":"Match things that are the same","Visual - Intermediate":"Sort things","Visual - Advanced":"See patterns, order and sequences","Visual - Puzzles & Construction":"Do puzzles and build designs","Visual - Other":"Solve visual activities on paper"},
      pn:{vp_ident:"identical objects",vp_pics:"identical pictures",vp_objpic:"objects to pictures",vp_picobj:"pictures to objects",vp_paired:"pairs",vp_nonid:"similar items",vp_sortid:"identical items",vp_sortnon:"similar items",vp_sortclass:"by class",vp_sortfeat:"by feature",vp_assoc:"things that go together",
          vp_copypat:"copying patterns",vp_extpat:"finishing patterns",vp_seq:"putting picture steps in order",vp_seri:"putting things in size order",vp_delay:"finding a card after it is hidden",vp_inset:"inset puzzles",vp_inter:"jigsaw puzzles",vp_blkpic:"block designs from a picture",vp_blkmod:"block designs from a model",vp_peg:"peg and bead designs",vp_draw:"copying drawings",
@@ -1064,7 +1122,7 @@ function shortExV(ex){
 // Turn a "Mastered" box into at most 3 short, clean examples
 function shortEx(ex,id,k){
   if(k==="v")return shortExV(ex);
-  if(k==="rl"||k==="vp")return shortExS(ex);
+  if(k==="rl"||k==="vp"||k==="co")return shortExS(ex);
   const nest=["parts","featgiven"].includes(id),whOk=k!=="m";
   if(!ex)return [];
   const parts=[];let depth=0,cur="";
@@ -1132,6 +1190,7 @@ function goalId(A,goal,prog){
   const id=GMAP[A.k][normG(goal)];if(id)return id;
   if(A.k==="i"){const r=pasteParseI(goal+"\t"+goal);return r&&r.id||null;}
   if(A.k==="v"){const r=pasteParseV(goal+"\t"+goal);return r&&r.id||null;}
+  if(A.k==="co"){const r=pasteParseCO(goal+"\t"+goal);return r&&r.id||null;}
   if(A.k==="vp"){const r=pasteParseVP(goal+"\t"+goal);return r&&r.id||null;}
   if(A.k==="rl"){const r=pasteParseR(goal+"\t"+goal);return r&&r.id||null;}
   if(A.k==="t"){const r=pasteParseT(goal+"\t"+goal);return r&&r.id||null;}   // older names: Function, Reverse Function, Community Helpers…
@@ -1192,7 +1251,7 @@ function pasteBox(A){const k=A.k,eg=k==="i"?"<i>Brain Gym · touch knee cross</i
   return '<details class="paste"><summary>Shortcut: paste a list of '+A.paste+'</summary><p class="hint">'+(k!=="x"?'In the <b>Maintenance Sheet</b>, select the rows (from <i>Added By</i> to <i>Mastery Date</i>, or just <i>Program, Goal, Target</i>), copy, and paste them below. Only <b>'+cap(A.pre)+'</b> rows mastered within this report\u2019s period are added. Check the preview, then tap <b>Add to report</b>.':'Copy the list (e.g. your maintenance list) from your data sheet, one per line (e.g. '+eg+'), and paste it below. Check the preview, then tap <b>Add to report</b>.')+'</p><textarea class="genta plain" id="'+k+'-pastein" data-pin="'+k+'" rows="5" placeholder="Paste here"></textarea><p class="sublab">Everything pasted is added as <b>Mastered</b>. Lines that say "with prompt" are added too, marked <b>(with prompt)</b> and flagged ⚠ so you can decide.</p><div id="'+k+'-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" data-padd="'+k+'" id="'+k+'-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" data-pclr="'+k+'">Clear box</button></div><p class="hint" id="'+k+'-pastemsg" style="color:var(--ok)"></p></details>';}
 function pasteRows(A){
   const fix=A.pfix||{};
-  return ($(A.k+"-pastein").value||"").split(/\r?\n/).map({m:pasteParse,t:pasteParseT,i:pasteParseI,v:pasteParseV,rl:pasteParseR,vp:pasteParseVP}[A.k]).filter(Boolean).map(r=>{
+  return ($(A.k+"-pastein").value||"").split(/\r?\n/).map({m:pasteParse,t:pasteParseT,i:pasteParseI,v:pasteParseV,rl:pasteParseR,vp:pasteParseVP,co:pasteParseCO}[A.k]).filter(Boolean).map(r=>{
     if(r.id||!fix[r.line])return r;
     if(fix[r.line]==="__skip")return Object.assign({},r,{skipped:true});
     const parts=r.line.split(/\t+|\s{2,}/).map(x=>x.trim()).filter(Boolean);
@@ -1386,6 +1445,44 @@ function pasteParseVP(line){
   if(/pic\w* to obj/.test(c))return R("vp_picobj");
   if(/non|similar/.test(c))return R("vp_nonid");
   if(/match/.test(c))return /pic/.test(all)?R("vp_pics"):R("vp_ident");
+  return {line,id:null};
+}
+// Cooperation: older maintenance lines (goal · target), e.g. "Tolerance · No-okay", "wait for delay reinforcer 60 count"
+function pasteParseCO(line){
+  if(!pasteParseCO.inner){pasteParseCO.inner=true;try{const sr=sheetRowOf(AR.co,line);if(sr)return sr.skip?null:sr.row;}finally{pasteParseCO.inner=false;}}
+  const raw=line.replace(/ /g," ");if(!raw.trim())return null;
+  const parts=(raw.indexOf("\t")>=0?raw.split(/\t/):raw.split(/\s{2,}|\s*\|\s*/)).map(x=>x.trim());
+  let cat=(parts[0]||"").replace(/\s+/g," ").replace(/[.\s]+$/,""),tgt=parts.slice(1).filter(Boolean).join(" ").replace(/\s+/g," ");line=raw.trim();
+  if(!cat&&tgt){cat=tgt;}
+  const c=cat.toLowerCase(),t=tgt.toLowerCase(),all=c+" "+t;
+  const clean=x=>{x=(x||"").replace(/\s+/g," ").trim().replace(/c+ount/ig,"count").replace(/\bno\s*-\s*okay\b/ig,"no – okay").replace(/\s*\+\s*/g," + ").replace(/\s*\(\s*re[\s-]*intro\w*\s*\)/ig,"").replace(/[.\s]+$/,"");if(/^[A-Z][a-z]/.test(x))x=x[0].toLowerCase()+x.slice(1);return x;};
+  const crit=x=>{const m=(x||"").match(/(\d+\s*(?:-\s*\d+\s*)?(?:c+ount|sec\w*|min\w*|tokens?|tasks?))/i);return m?clean(m[1]):"";};
+  const prompt=!/without\s*(\w+\s*)?prompt/.test(all)&&/with\s*(\w+\s*)?prompts?|prompted/.test(all);
+  const R=(id,e)=>{e=e===undefined?clean(tgt):e;if(!e)e=clean(tgt)||clean(cat)||"";if(!e)return {line,id:null,why:"no target written: add it in the sheet, or pick a skill below"};return {line,id,ex:e,prompt};};
+  if(!c)return {line,id:null};
+  if(/\bwalk/.test(all))return R("co_walk",crit(all)||clean(tgt));
+  if(/wait|delay/.test(all))return R("co_wait",crit(all)||clean(tgt));
+  if(/no\s*-?\s*okay|negative|accept\w* no\b|\"no\"/.test(all))return R("co_no");
+  if(/headphone|music|sound|noise|sensory|texture/.test(all))return R("co_sens");
+  if(/token/.test(all))return R("co_token");
+  if(/praise|social reinf/.test(all))return R("co_praise");
+  if(/first\s*-?\s*then/.test(all))return R("co_firstthen");
+  if(/visual schedule|picture schedule/.test(all))return R("co_visual");
+  if(/schedule|ratio/.test(all))return R("co_sched");
+  if(/transition/.test(all))return R("co_trans");
+  if(/give up|gives up|hand back|remov/.test(all))return R("co_giveup");
+  if(/touch|physical/.test(all))return R("co_touch");
+  if(/new (task|material|activit)/.test(all))return R("co_new");
+  if(/independ/.test(all))return R("co_indep",crit(all)||clean(tgt));
+  if(/\bsit/.test(all))return R("co_sit",crit(all)||clean(tgt));
+  if(/come when|called|comes? to/.test(all))return R("co_come");
+  if(/group|circle/.test(all))return R("co_group");
+  if(/choos|array|choice/.test(all))return R("co_choose");
+  if(/approach/.test(all))return R("co_approach");
+  if(/accept\w* (reinf|reward)|takes reinf/.test(all))return R("co_accept");
+  if(/look at (material|instructor|teacher)/.test(all))return R("co_look");
+  if(/joint attention|\bja\b|look at|tracking|eye contact|response to name/.test(all))return {line,id:null,why:"joint attention / tracking: goes in Foundational Skills"};
+  if(/toleran/.test(c))return R("co_no");
   return {line,id:null};
 }
 // Tacting: goal/category + target
