@@ -355,7 +355,7 @@ const PGROUPS=[["Requesting Behaviours",["calm","eye","spont"]],["Mand - Basic",
 const CHIP={calm:"Calm body (no grabbing)",eye:"Social referencing while requesting (eye contact)",spont:"Spontaneous requesting (independent requests)",items:"Item/Activity",actions:"Action",attention:"Attention",help:"Help",brk:"Break/Stop",more:"More",a2_nv:"2-Word: Noun + Verb",a2_an:"2-Word: Attention + Noun",a2_av:"2-Word: Attention + Verb",a3_aan:"3-Word: Attention + Adjective + Noun",a3_anv:"3-Word: Attention + Noun + Verb",q_what:"What",q_where:"Where",q_when:"When",q_who:"Who",q_which:"Which",q_how:"How",q_why:"Why",q_aux:"Do/Can/Does/Will",g_adj:"Adjectives",g_prep:"Prepositions",g_pron:"Pronouns",g_adv:"Adverbs",permission:"Permission",future:"Future Items/Activities",general:"Peers/New People"};
 const PK={};PROG.forEach(p=>PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4]});
 const MONTHS=["June","July","August","September","October","November","December"].map(m=>m+" 2026");
-const AREAS=[["rec","Receptive Language: Comprehension"],["exp","Expressive Language: Requesting, Labelling, Conversation"],["found2","Foundational Skills (Visual Tracking, Joint Attention etc.)"],["imit","Imitation (Vocal, Motor etc.)"],["coop","Cooperation & Toleration"],["social","Social Skills"],["visual","Visual Performance Skills"],["play","Expanding Play Skills (Social Play, Object Play etc.)"],["ready","Learning Readiness & Pre-Academic Skills"],["acad2","Academic Skills (Math, English, Writing etc.)"],["hots","Higher-Order Thinking Skills (HOTS)"],["prevoc","Pre-Vocational Skills"],["behav","Behavior Support"]];
+const AREAS=[["mand","Mand (Requesting)"],["tact","Tact (Labelling)"],["imit","Imitation (Motor & Vocal)"],["iv","Intraverbal (Answering & Conversation)"],["rec","Receptive (Listening & Understanding)"],["visual","Visual Performance (Matching, Puzzles & Patterns)"],["coop","Cooperation & Tolerance"],["found2","Foundational Skills (Visual Tracking, Joint Attention etc.)"],["social","Social Skills"],["play","Expanding Play Skills (Social Play, Object Play etc.)"],["ready","Learning Readiness & Pre-Academic Skills"],["acad2","Academic Skills (Math, English, Writing etc.)"],["hots","Higher-Order Thinking Skills (HOTS)"],["prevoc","Pre-Vocational Skills"],["behav","Behavior Support"]];
 const OLDAR=["lang","found","social","visual","play","acad","behav"];
 const DAYS=[["M","Mon"],["T","Tue"],["W","Wed"],["Th","Thu"],["Fr","Fri"],["Sa","Sat"],["Su","Sun"]];
 const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -380,6 +380,7 @@ function normalizeForm(F){
     if(h.on&&o.on)Object.keys(o.sub||{}).forEach(k=>{if(o.sub[k]&&m[k]&&!(F.m.p[m[k]]&&F.m.p[m[k]].on))F.m.p[m[k]]={on:true,own:{on:true,ex:o.ex||""},help:{}};});
     delete F.m.p.hbs;}
   if(!F.ar||Object.keys(F.ar).some(k=>/^\d+$/.test(k)))F.ar={};
+  if(F.ar.exp){F.ar.mand=F.ar.tact=F.ar.iv=true;delete F.ar.exp;}   // older forms: one "Expressive Language" tick
   delete F.r;delete F.mode;delete F.other;delete F.areas;
   return F;
 }
