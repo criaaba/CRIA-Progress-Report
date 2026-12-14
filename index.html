@@ -1376,6 +1376,8 @@ function mGoalId(goal){return goalId(AR.m,goal);}
 const TYPO={releted:"related",namastey:"namaste",ballon:"balloon",fuction:"function",lebel:"label",lebeling:"labelling",emersion:"immersion",ccount:"count",instrution:"instruction",scissor:"scissors"};
 function tidyEx(t){
   return (t||"").replace(/\u00a0/g," ")
+    .replace(/\bOMI\b/gi,"oral motor imitation").replace(/\bFMI\b/gi,"fine motor imitation").replace(/\bGMI\b/gi,"gross motor imitation")
+    .replace(/\bA\s*-\s*(\d+)\b/g,"array of $1").replace(/\(?\bR\s*-\s*T\b\)?/gi,"").replace(/\bSDs?\b/g,"instructions")
     .replace(/\(\s*(reverse|r\s*-?\s*t|receptive to tact|basic|re[\s-]?intro|with frame|old|new)\s*\)/gi,m=>/with frame|old|new/i.test(m)?m:"")
     .replace(/(?<=[a-z])\s*-\s*\d\s*$/i,"").replace(/(\w)\s+-(?=[a-z])/gi,"$1-")
     .replace(/\b[a-z]+\b/gi,w=>{const f=TYPO[w.toLowerCase()];return f?(w[0]===w[0].toUpperCase()?f[0].toUpperCase()+f.slice(1):f):w;})
@@ -1408,6 +1410,7 @@ function sheetRowOf(A,line){
     const area=cols[ai].trim(),AA=areaOfName(area),sg=(cols[ai+6]||"").trim(),lev=(cols[ai+7]||"").trim();
     if(!AA)return {row:{line:line.trim(),id:null,why:area+" row: this section is not on the website yet"}};
     if(AA!==A)return {row:{line:line.trim(),id:null,why:area+" row: paste it in "+AA.short}};
+    if(/^other \(/i.test(sg))return {row:{line:line.trim(),id:null,why:"\u201cOther\u201d goal in the sheet: pick the skill below, or add the goal to the sheet"}};
     if(!sg||!lev)return {row:{line:line.trim(),id:null,why:/^did you mean/i.test(sg)?"wrong area? the sheet says \u201c"+sg+"\u201d":"no suggested goal: pick the goal in the sheet first"}};
     const gr=AA.groups.find(g=>normG(g[0].split(/\s+-\s+/).slice(1).join(" "))===normG(lev));
     const goal=lev?sg.replace(new RegExp("\\s*\\("+lev.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\)$","i"),""):sg;
