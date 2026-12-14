@@ -1313,6 +1313,16 @@ function mGoalId(goal){return goalId(AR.m,goal);}
 // A row copied from the Maintenance Sheet. Any run of columns works, as long as it includes
 // Program, Goal and Target side by side (e.g. "Program | Goal | Target", or the whole row
 // "Added By | Area | Program | Goal | Target | Month Mastered | Intro | Mastery").
+// Tidy a therapist's target for the report: drop staff notes, fix common misspellings and spacing.
+const TYPO={releted:"related",namastey:"namaste",ballon:"balloon",fuction:"function",lebel:"label",lebeling:"labelling",emersion:"immersion",ccount:"count",instrution:"instruction",scissor:"scissors"};
+function tidyEx(t){
+  return (t||"").replace(/\u00a0/g," ")
+    .replace(/\(\s*(reverse|r\s*-?\s*t|receptive to tact|basic|re[\s-]?intro|with frame|old|new)\s*\)/gi,m=>/with frame|old|new/i.test(m)?m:"")
+    .replace(/(?<=[a-z])\s*-\s*\d\s*$/i,"").replace(/(\w)\s+-(?=[a-z])/gi,"$1-")
+    .replace(/\b[a-z]+\b/gi,w=>{const f=TYPO[w.toLowerCase()];return f?(w[0]===w[0].toUpperCase()?f[0].toUpperCase()+f.slice(1):f):w;})
+    .replace(/\s*\.{2,}\s*|\s*…\s*/g," … ").replace(/\s*,\s*/g,", ").replace(/\s*\+\s*/g," + ")
+    .replace(/\s+/g," ").replace(/^[\s,;.-]+|[\s,;-]+$/g,"").trim();
+}
 function pasteSheetRow(A,line,cols,pi){
   const prog=(cols[pi]||"").trim(),goal=(cols[pi+1]||"").trim(),tgt=(cols[pi+2]||"").trim();
   const month=((cols[pi+3]||"").trim().match(/^(january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}$/i)||[""])[0];
@@ -1323,7 +1333,7 @@ function pasteSheetRow(A,line,cols,pi){
   if(!id)return {line,id:null,why:goal?"goal \u201c"+goal+"\u201d is not on the website":"no goal"};
   if(month&&reportMonths().indexOf(month.toLowerCase())<0)return {line,id:null,why:"mastered in "+month+", outside this report\u2019s period"};
   if(!tgt)return {line,id:null,why:"no target"};
-  let ex=tgt.replace(/\s+/g," ").trim();if(/^\(.*\)$/.test(ex))ex=ex.slice(1,-1).trim();ex=ex.replace(/[.\s]+$/,"");if(/^[A-Z][a-z]/.test(ex))ex=ex[0].toLowerCase()+ex.slice(1);
+  let ex=tidyEx(tgt);if(/^\(.*\)$/.test(ex))ex=ex.slice(1,-1).trim();ex=ex.replace(/[.\s]+$/,"");if(/^[A-Z][a-z]/.test(ex))ex=ex[0].toLowerCase()+ex.slice(1);
   const prompt=!/without\s*(\w+\s*)?prompt/i.test(goal+" "+tgt)&&/with\s*(text\s*|verbal\s*|gestur\w*\s*|visual\s*)?prompts?|prompted/i.test(goal+" "+tgt);
   if(prompt)ex=ex.replace(/\s*\(?\s*with\s*(\w+\s*)?prompts?\s*\)?/i,"").trim();
   return {line,id,ex,prompt};
