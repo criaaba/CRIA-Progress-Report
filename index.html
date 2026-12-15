@@ -2148,7 +2148,7 @@ function pasteParseT(line){
 
 function syncSet(){document.querySelector(".days").innerHTML=DAYS.map(d=>'<button type="button" class="opt" data-day="'+d[0]+'" aria-pressed="'+!!F.days[d[0]]+'" aria-label="'+d[1]+'">'+d[0]+'</button>').join("");$("f-hrs").value=String(F.hrs||0);document.querySelectorAll("[data-gen]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.gen===F.gender));document.querySelectorAll("[data-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.set===F.setting));}
 function months(){return F.pe-F.ps+1;}
-function objSentence(){const m=months();return "Broadly, the following domains were targeted with ABA-based intervention over the past "+(m<1?"[X] months":m+" month"+(m===1?"":"s"))+":";}
+function objSentence(){const m=months();return "Areas worked on over the past "+(m<1?"[X] months":m+" month"+(m===1?"":"s"))+":";}
 function renderObj(){$("objText").textContent=objSentence();}
 function renderAreas(){
   $("areas").innerHTML=AREAS.map(([k,a])=>'<div class="sk'+(F.ar[k]?' on':'')+'"><div class="skh"><button type="button" class="tick" data-ar="'+k+'" aria-pressed="'+!!F.ar[k]+'"><span class="cb" aria-hidden="true">✓</span><span>'+esc(a)+'</span></button></div></div>').join("");
@@ -2233,6 +2233,8 @@ function done(ok,m){const s=$("status");s.textContent=m;s.className="status "+(o
 
 function period(){return MONTHS[F.ps]+" – "+MONTHS[F.pe];}
 function chosenAreas(){return AREAS.filter(([k])=>F.ar[k]).map(x=>x[1]);}
+const AREA_SHORT={found2:"Foundational Skills",mand:"Manding",tact:"Tacting",imit:"Imitation",iv:"Intraverbal",rec:"Receptive",visual:"Visual Performance",coop:"Cooperation",ready:"Pre-Academic",social:"Social Skills",play:"Play Skills"};
+function chosenAreasShort(){return AREAS.filter(([k])=>F.ar[k]).map(([k,a])=>AREA_SHORT[k]||a.replace(/\s*\(.*$/,""));}
 function freq(){const d=DAYS.filter(x=>F.days[x[0]]);if(!d.length)return "";const n=d.length,h=+F.hrs,hs=x=>x+" hr"+(x===1?"":"s");return d.map(x=>x[1]).join(", ")+" \u00b7 "+hs(h)+"/day ("+hs(n*h)+"/week)";}
 function startDate(){return F.sm!==""&&F.sy!==""?MN[+F.sm]+" "+F.sy:"";}
 function therapists(){return [F.ther,F.t2,F.t3].map(x=>(x||"").trim()).filter(Boolean);}
@@ -2367,10 +2369,9 @@ function buildDocx(){
   }
   kids.push(p(run("Primary Areas Worked Upon this Reporting Period",{bold:true,size:24,color:PURPLE}),{spacing:{before:180,after:60},border:{bottom:{style:BorderStyle.SINGLE,size:4,color:"999999",space:2}}}));
   kids.push(p(run(objSentence(),{size:22})));
-  {const ca=chosenAreas(),n=ca.length<4?1:3,per=Math.ceil(ca.length/n),cols=[...Array(n)].map((_,i)=>ca.slice(i*per,(i+1)*per));
-    const sb=t=>p(run(t,{size:22}),{bullet:{level:0},spacing:{after:40}});
-    if(n===1)ca.forEach(a=>kids.push(sb(a)));
-    else kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:[5100,5100,5100],borders:{top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none},rows:[new TableRow({children:cols.map(c=>new TableCell({borders:noB,margins:{top:0,bottom:0,left:0,right:120},children:c.length?c.map(sb):[new Paragraph({children:[]})]}))})]}));}
+  {const ca=chosenAreasShort(),n=Math.min(4,Math.max(1,ca.length)),per=Math.ceil(ca.length/n),cols=[...Array(n)].map((_,i)=>ca.slice(i*per,(i+1)*per));
+    const sb=t=>p(run(t),{bullet:{level:0},spacing:{after:30}});
+    if(ca.length)kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:cols.map(()=>Math.floor(15300/n)),borders:{top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none},rows:[new TableRow({children:cols.map(c=>new TableCell({borders:noB,margins:{top:0,bottom:0,left:0,right:120},children:c.length?c.map(sb):[new Paragraph({children:[]})]}))})]}));}
   let firstArea=true;
   AL.forEach((A,ai)=>{
     if(!A.required&&!areaUsed(A))return;
