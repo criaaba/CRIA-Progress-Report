@@ -2394,7 +2394,7 @@ function buildDocx(){
     const abox=c=>new TableCell({borders:noB,shading:{type:ShadingType.CLEAR,fill:"F8F5FC",color:"auto"},margins:{top:110,bottom:110,left:170,right:170},children:c});
     const both=L.length&&Rt.length;
     kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:both?[7500,300,7500]:[15300],borders:{top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none},
-      rows:[new TableRow({cantSplit:true,children:both?[abox(L),new TableCell({borders:noB,children:[new Paragraph({children:[]})]}),abox(Rt)]:[abox(L.length?L:Rt)]})]}));
+      rows:[new TableRow({cantSplit:false,children:both?[abox(L),new TableCell({borders:noB,children:[new Paragraph({children:[]})]}),abox(Rt)]:[abox(L.length?L:Rt)]})]}));
   });
   const doc=new Document({
     styles:{default:{document:{run:{font:"Times New Roman",size:22}}}},
