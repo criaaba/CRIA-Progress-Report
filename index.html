@@ -142,6 +142,7 @@ section,.sec{scroll-margin-top:64px}
 .row2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .count{font-size:13px;color:var(--muted)}
 .newbtn{min-height:38px;font-size:13px;padding:6px 12px;background:var(--card);border:1.5px solid var(--line);border-radius:10px}
+.newbtn:disabled{opacity:.45;cursor:not-allowed}
 .newbtn.warn{border-color:var(--err);color:var(--err)}
 .oth{display:flex;flex-direction:column;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--field)}
 /* General Details: slightly smaller text */
@@ -1618,11 +1619,19 @@ function allSplit(){
     (by[A.k]=by[A.k]||[]).push(line);});
   return {by,out};}
 function renderAllPaste(){
+  const el=$("all-pasteprev"),btn=$("all-pasteadd");
+  try{renderAllPaste0();}catch(err){btn.disabled=true;el.innerHTML='<p class="err">Something went wrong reading the paste ('+esc(String(err&&err.message||err))+'). Please send a screenshot of this message.</p>';}}
+function renderAllPaste0(){
   const {by,out}=allSplit(),el=$("all-pasteprev"),btn=$("all-pasteadd");
   AL.forEach(A=>{const b=$(A.k+"-pastein");if(!b)return;const v=(by[A.k]||[]).join("\n");
     if(A._fromAll||v){b.value=v;A._fromAll=!!v;A.pasted=false;A.pfix={};renderPastePrev(A);}});
   const used=AL.filter(A=>by[A.k]);
-  if(!used.length&&!out.none&&!out.outside&&!Object.keys(out.notSite).length){el.innerHTML="";btn.disabled=true;return;}
+  if(!used.length&&!out.none&&!out.outside&&!Object.keys(out.notSite).length){btn.disabled=true;
+    const raw=($("all-pastein").value||"").split(/\r?\n/).filter(l=>l.trim());
+    if(!raw.length){el.innerHTML="";return;}
+    const tabs=raw.filter(l=>l.indexOf("\t")>=0).length,first=raw.find(l=>l.split("\t").some(c=>AREA_RX.test(c.trim())))||raw.find(l=>l.split("\t").length>=5)||raw[0];
+    el.innerHTML='<p class="err" style="margin:0">No Maintenance rows found in what you pasted ('+raw.length+' line'+(raw.length>1?'s':'')+').</p><p class="hint" style="margin:4px 0 0">'+(tabs?'':'The columns came through without tabs, so they can\u2019t be told apart: copy straight from Google Sheets on a computer, not from a phone app or another document. ')+'Copy from the <b>Maintenance</b> tab, from column <b>A</b> (Added By) to column <b>J</b> (Month Mastered). Each row needs its Area (column B) and all ten columns.<br>First line read: <i>'+esc(first.slice(0,120).replace(/\t/g," | "))+'</i> ('+first.split("\t").length+' column'+(first.split("\t").length>1?'s':'')+')</p>';
+    return;}
   let ok=0;const li=used.map(A=>{const rows=pasteRows(A),g=rows.filter(r=>r.id&&!r.skipped).length,b=rows.filter(r=>!r.id&&!r.skipped).length;ok+=g;
     return '<li><b>'+esc(A.short)+'</b>: '+g+' target'+(g===1?'':'s')+(b?' · <b style="color:var(--err)">'+b+' need'+(b>1?'':'s')+' a decision</b> (in the '+esc(A.short)+' step)':'')+'</li>';});
   const skip=[];if(out.outside)skip.push(out.outside+' mastered outside this report\u2019s period');if(out.none)skip.push(out.none+' with no mastery date yet');
