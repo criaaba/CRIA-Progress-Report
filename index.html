@@ -254,7 +254,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
       </div>
     </div>
   </header>
-  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-fav">Enjoyed</button><button type="button" data-jump="s-found">Foundational</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button><button type="button" data-jump="s-rec">Receptive</button><button type="button" data-jump="s-vis">Visual</button><button type="button" data-jump="s-coop">Cooperation</button><button type="button" data-jump="s-pa">Pre-Academic</button><button type="button" data-jump="s-soc">Social</button><button type="button" data-jump="s-play">Play</button></nav>
+  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-sheet">Sheet</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-fav">Enjoyed</button><button type="button" data-jump="s-found">Foundational</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button><button type="button" data-jump="s-rec">Receptive</button><button type="button" data-jump="s-vis">Visual</button><button type="button" data-jump="s-coop">Cooperation</button><button type="button" data-jump="s-pa">Pre-Academic</button><button type="button" data-jump="s-soc">Social</button><button type="button" data-jump="s-play">Play</button></nav>
 
   <div class="step" data-step="details" data-label="Details">
   <section class="card" id="s-details">
@@ -301,21 +301,26 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
   </section>
   </div>
 
-  <div class="step" data-step="obj" data-label="Objectives">
-  <section class="card" id="s-obj">
-    <h2 class="blue-h">Primary Objectives for this Reporting Period</h2>
-    <p id="objText" style="margin:0;font-size:14px"></p>
-    <p class="gl" style="margin-top:4px">Areas Worked On</p>
-    <p class="hint">Tick every area worked on. Only ticked areas go in the report.</p>
-    <div id="areas" class="areas2"></div>
+  <div class="step" data-step="sheet" data-label="Maintenance Sheet">
+  <section class="card" id="s-sheet">
+    <h2 class="blue-h">Maintenance Sheet</h2>
     <div class="paste allpaste" id="s-allpaste">
-      <p class="gl" style="margin:0;color:var(--blue)">Shortcut: paste the whole Maintenance Sheet</p>
-      <p class="hint">Set the <b>Reporting Period</b> first. Then in the <b>Maintenance Sheet</b>, open the <b>Maintenance</b> tab, select everything (Ctrl+A, or ⌘A on a Mac), copy, and paste it below. Each row goes to its own section, the areas are ticked for you, and only rows mastered in this report’s period are used. (The Favourites tab is pasted in the <b>Enjoyed</b> step.)</p>
+            <p class="hint">In Google Sheets (on a computer), open the <b>Maintenance</b> tab, select everything (Ctrl+A, or ⌘A on a Mac), copy, and paste it below. Only rows mastered in this report’s period (set in <b>Details</b>) are used. Each row goes to its own section and the areas are ticked for you. Rows that need a decision are listed below the box: choose where each one goes, then tap <b>Add to report</b>.</p>
       <textarea class="genta plain" id="all-pastein" rows="4" placeholder="Paste the whole Maintenance tab here"></textarea>
       <div id="all-pasteprev"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" id="all-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" id="all-pasteclr">Clear box</button></div>
       <p class="hint" id="all-pastemsg" style="color:var(--ok)"></p>
     </div>
+  </section>
+  </div>
+
+  <div class="step" data-step="obj" data-label="Objectives">
+  <section class="card" id="s-obj">
+    <h2 class="blue-h">Primary Objectives for this Reporting Period</h2>
+    <p id="objText" style="margin:0;font-size:14px"></p>
+    <p class="gl" style="margin-top:4px">Areas Worked On</p>
+    <p class="hint">Tick every area worked on. Only ticked areas go in the report. Pasting the Maintenance Sheet ticks them for you.</p>
+    <div id="areas" class="areas2"></div>
   </section>
   </div>
 
@@ -1573,7 +1578,7 @@ function pasteParse(line){
   return {line,id:null};
 }
 function pasteBox(A){const k=A.k,eg=k==="i"?"<i>Brain Gym · touch knee cross</i>, <i>FMI · 3 step delay</i>":k==="m"?"rows copied straight from the <b>Maintenance Sheet</b> (Added By to Mastery Date). Only Mand rows mastered in this report\u2019s period are added":"<i>Adjective · Soft</i>, <i>Function · T-shirt</i>, <i>Sound (with text prompt) · softly</i>";
-  return '<details class="paste"><summary>Shortcut: paste a list of '+A.paste+'</summary><p class="hint">'+(k!=="x"?'In the <b>Maintenance Sheet</b>, select the rows (from <i>Added By</i> to <i>Month Mastered</i>, all columns), copy, and paste them below. Only <b>'+(A.k==="pa"?"Pre-Academic":cap(A.pre))+'</b> rows mastered within this report\u2019s period are added. Check the preview, then tap <b>Add to report</b>.':'Copy the list (e.g. your maintenance list) from your data sheet, one per line (e.g. '+eg+'), and paste it below. Check the preview, then tap <b>Add to report</b>.')+'</p><textarea class="genta plain" id="'+k+'-pastein" data-pin="'+k+'" rows="5" placeholder="Paste here"></textarea><p class="sublab">Everything pasted is added as <b>Mastered</b>. Lines that say "with prompt" are added too, marked <b>(with prompt)</b> and flagged ⚠ so you can decide.</p><div id="'+k+'-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" data-padd="'+k+'" id="'+k+'-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" data-pclr="'+k+'">Clear box</button></div><p class="hint" id="'+k+'-pastemsg" style="color:var(--ok)"></p></details>';}
+  return '<details class="paste" hidden><summary>Shortcut: paste a list of '+A.paste+'</summary><p class="hint">'+(k!=="x"?'In the <b>Maintenance Sheet</b>, select the rows (from <i>Added By</i> to <i>Month Mastered</i>, all columns), copy, and paste them below. Only <b>'+(A.k==="pa"?"Pre-Academic":cap(A.pre))+'</b> rows mastered within this report\u2019s period are added. Check the preview, then tap <b>Add to report</b>.':'Copy the list (e.g. your maintenance list) from your data sheet, one per line (e.g. '+eg+'), and paste it below. Check the preview, then tap <b>Add to report</b>.')+'</p><textarea class="genta plain" id="'+k+'-pastein" data-pin="'+k+'" rows="5" placeholder="Paste here"></textarea><p class="sublab">Everything pasted is added as <b>Mastered</b>. Lines that say "with prompt" are added too, marked <b>(with prompt)</b> and flagged ⚠ so you can decide.</p><div id="'+k+'-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" data-padd="'+k+'" id="'+k+'-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" data-pclr="'+k+'">Clear box</button></div><p class="hint" id="'+k+'-pastemsg" style="color:var(--ok)"></p></details>';}
 function pasteRows(A){
   const fix=A.pfix||{};
   return ($(A.k+"-pastein").value||"").split(/\r?\n/).map({m:pasteParse,t:pasteParseT,i:pasteParseI,v:pasteParseV,rl:pasteParseR,vp:pasteParseVP,co:pasteParseCO,pa:pasteParsePA,so:pasteParseSO,fo:pasteParseFO,pl:pasteParsePL}[A.k]).filter(Boolean).map(r=>{
@@ -1624,7 +1629,8 @@ function renderAllPaste(){
 function renderAllPaste0(){
   const {by,out}=allSplit(),el=$("all-pasteprev"),btn=$("all-pasteadd");
   AL.forEach(A=>{const b=$(A.k+"-pastein");if(!b)return;const v=(by[A.k]||[]).join("\n");
-    if(A._fromAll||v){b.value=v;A._fromAll=!!v;A.pasted=false;A.pfix={};renderPastePrev(A);}});
+    if(b.value!==v){b.value=v;A.pasted=false;A.pfix={};}
+    if(A._fromAll||v){A._fromAll=!!v;renderPastePrev(A);}});
   const used=AL.filter(A=>by[A.k]);
   if(!used.length&&!out.none&&!out.outside&&!Object.keys(out.notSite).length){btn.disabled=true;
     const raw=($("all-pastein").value||"").split(/\r?\n/).filter(l=>l.trim());
@@ -1632,20 +1638,29 @@ function renderAllPaste0(){
     const tabs=raw.filter(l=>l.indexOf("\t")>=0).length,first=raw.find(l=>l.split("\t").some(c=>AREA_RX.test(c.trim())))||raw.find(l=>l.split("\t").length>=5)||raw[0];
     el.innerHTML='<p class="err" style="margin:0">No Maintenance rows found in what you pasted ('+raw.length+' line'+(raw.length>1?'s':'')+').</p><p class="hint" style="margin:4px 0 0">'+(tabs?'':'The columns came through without tabs, so they can\u2019t be told apart: copy straight from Google Sheets on a computer, not from a phone app or another document. ')+'Copy from the <b>Maintenance</b> tab, from column <b>A</b> (Added By) to column <b>J</b> (Month Mastered). Each row needs its Area (column B) and all ten columns.<br>First line read: <i>'+esc(first.slice(0,120).replace(/\t/g," | "))+'</i> ('+first.split("\t").length+' column'+(first.split("\t").length>1?'s':'')+')</p>';
     return;}
-  let ok=0;const li=used.map(A=>{const rows=pasteRows(A),g=rows.filter(r=>r.id&&!r.skipped).length,b=rows.filter(r=>!r.id&&!r.skipped).length;ok+=g;
-    return '<li><b>'+esc(A.short)+'</b>: '+g+' target'+(g===1?'':'s')+(b?' · <b style="color:var(--err)">'+b+' need'+(b>1?'':'s')+' a decision</b> (in the '+esc(A.short)+' step)':'')+'</li>';});
+  let ok=0,nb=0;const dec=[];const li=used.map(A=>{const rows=A._rows||pasteRows(A),g=rows.filter(r=>r.id&&!r.skipped).length,b=rows.filter(r=>!r.id&&!r.skipped).length;ok+=g;nb+=b;
+    rows.forEach((r,idx)=>{if(r.id&&!r.fixed&&!r.skipped)return;dec.push(allDecRow(A,r,idx));});
+    return '<li><b>'+esc(A.short)+'</b>: '+g+' target'+(g===1?'':'s')+(b?' · <b style="color:var(--err)">'+b+' need'+(b>1?'':'s')+' a decision</b>':'')+'</li>';});
   const skip=[];if(out.outside)skip.push(out.outside+' mastered outside this report\u2019s period');if(out.none)skip.push(out.none+' with no mastery date yet');
   Object.keys(out.notSite).forEach(n=>skip.push(out.notSite[n]+' '+n+' row'+(out.notSite[n]>1?'s':'')+' (this section is not on the website yet)'));
-  el.innerHTML=(used.length?'<ul class="pastelist">'+li.join("")+'</ul>':'<p class="hint">No rows mastered in this report\u2019s period. Check the Reporting Period.</p>')+(skip.length?'<p class="hint" style="margin:4px 0 0">Not used: '+esc(skip.join(" · "))+'.</p>':'');
+  el.innerHTML=(used.length?'<ul class="pastelist">'+li.join("")+'</ul>':'')+(dec.length?'<p class="gl" style="margin:10px 0 4px">'+(nb?'Needs a decision ('+nb+')':'Your decisions')+'</p><ul class="pastelist">'+dec.join("")+'</ul>':'')+(used.length?'':'<p class="hint">No rows mastered in this report\u2019s period. Check the Reporting Period.</p>')+(skip.length?'<p class="hint" style="margin:4px 0 0">Not used: '+esc(skip.join(" · "))+'.</p>':'');
   btn.disabled=!ok;}
+function allDecRow(A,r,idx){   // one row that needs (or had) a decision, shown in the Maintenance Sheet step
+  const c=r.line.replace(/\u00a0/g," ").split("\t"),ai=c.findIndex(x=>AREA_RX.test(x.trim()));
+  const bits=ai>=0?[c[ai+1],c[ai+2],c[ai+3]].map(x=>(x||"").trim()):[r.line];
+  const txt='<b>'+esc(A.short)+'</b> · '+esc(bits[0]||"(no goal)")+(bits[1]||bits[2]?' · '+esc([bits[1],bits[2]].filter(Boolean).join(" → ")):(r.id||r.skipped?' · <i>no target written</i>':''));
+  if(r.skipped)return '<li style="opacity:.6">'+txt+' · skipped <button type="button" class="linkish" data-punfix="'+A.k+'|'+idx+'">undo</button></li>';
+  if(r.fixed)return '<li>'+txt+' → <b>'+(r.id==="__oth"?'New other skill: '+esc(r.othName):esc(pasteSkillName(A,r.id)))+'</b> <button type="button" class="linkish" data-punfix="'+A.k+'|'+idx+'">change</button></li>';
+  const why=r.why==="no target"?"no target written: the therapist should add it in the sheet, or choose where it goes now":(r.why||"not sure where this goes");
+  return '<li class="bad">'+txt+' ✗ '+esc(why)+pasteFixSelect(A,r,idx)+'</li>';}
 function allPasteApply(){
   const {by}=allSplit();let n=0;const need=[];
   AL.forEach((A,i)=>{if(!by[A.k])return;const rows=pasteRows(A),g=rows.filter(r=>r.id&&!r.skipped).length;
     F.ar[AREAS[i][0]]=true;   // rows in this period = area worked on, even if some still need a decision
     if(g){pasteApply(A);n+=g;}
-    if(rows.some(r=>!r.id&&!r.skipped)){need.push(A.short);const d=$(A.k+"-pastein").closest("details");if(d)d.open=true;}});
+    if(rows.some(r=>!r.id&&!r.skipped))need.push(A.short);});
   save();renderAreas();renderAllPaste();
-  $("all-pastemsg").textContent="Added "+n+" target"+(n===1?"":"s")+" and ticked the areas they belong to."+(need.length?" Some rows still need a decision: open "+need.join(", ")+" and pick where each one goes.":" Check each section before downloading.");}
+  $("all-pastemsg").textContent="Added "+n+" target"+(n===1?"":"s")+" and ticked the areas they belong to."+(need.length?" Some rows still need a decision (listed above, in "+need.join(", ")+"): choose where each one goes and tap Add to report again, or leave them out.":" Check each section before downloading.");}
 function pasteApply(A){
   const k=A.k,def="own",rows=pasteRows(A),left=[];let n=0;const skills=new Set();
   rows.forEach(r=>{if(r.skipped)return;if(!r.id){left.push(r.line);return;}
@@ -2087,7 +2102,7 @@ document.addEventListener("click",e=>{
   if(t.id==="all-pasteclr"){$("all-pastein").value="";renderAllPaste();$("all-pastemsg").textContent="";return;}
   if(t.id==="fav-pasteclr"){$("fav-pastein").value="";renderFavPaste();$("fav-pastemsg").textContent="";return;}
   if(d.padd){pasteApply(AR[d.padd]);return;}
-  if(d.punfix){const[k,idx]=d.punfix.split("|"),A=AR[k],r=A._rows&&A._rows[+idx];if(r&&A.pfix)delete A.pfix[r.line];renderPastePrev(A);return;}
+  if(d.punfix){const[k,idx]=d.punfix.split("|"),A=AR[k],r=A._rows&&A._rows[+idx];if(r&&A.pfix)delete A.pfix[r.line];renderPastePrev(A);if(A._fromAll)renderAllPaste();return;}
   if(d.pclr){const A=AR[d.pclr];$(A.k+"-pastein").value="";A.pasted=false;A.pfix={};renderPastePrev(A);$(A.k+"-pastemsg").textContent="";return;}
   if(d.greset){const A=AR[d.greset];delete D(A).genEdit;save();$(A.k+"-genta").value=genNote(A);renderNote(A);return;}
   if(d.gx){const[k,id]=d.gx.split("|"),X=F[k];X.gx=X.gx||{};X.gx[id]=!X.gx[id];save();refocus('[data-gx="'+d.gx+'"]');return;}
@@ -2103,7 +2118,7 @@ document.addEventListener("input",e=>{
   if(t.id==="fav-pastein"){renderFavPaste();$("fav-pastemsg").textContent="";return;}
   if(t.id==="all-pastein"){renderAllPaste();$("all-pastemsg").textContent="";return;}
   if(t.id==="care-ta"){C().edit=t.value;save();return;}
-  if(d.pfix){const[k,idx]=d.pfix.split("|"),A=AR[k],r=A._rows&&A._rows[+idx];if(r&&t.value){A.pfix=A.pfix||{};A.pfix[r.line]=t.value;renderPastePrev(A);}return;}
+  if(d.pfix){const[k,idx]=d.pfix.split("|"),A=AR[k],r=A._rows&&A._rows[+idx];if(r&&t.value){A.pfix=A.pfix||{};A.pfix[r.line]=t.value;renderPastePrev(A);if(A._fromAll)renderAllPaste();}return;}
   if(d.pin){AR[d.pin].pasted=false;renderPastePrev(AR[d.pin]);$(d.pin+"-pastemsg").textContent="";return;}
   if(d.genta){F[d.genta].genEdit=t.value;save();return;}
   if(t.id==="f-hrs"){F.hrs=+t.value;save();$("status").textContent="";return;}
