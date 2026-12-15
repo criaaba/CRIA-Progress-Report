@@ -78,7 +78,7 @@ select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .lvin{display:flex;flex-direction:column;gap:8px}
 .chips.row4{display:flex;flex-wrap:nowrap;gap:8px}
 .chips.row4 .opt{flex:1 1 0;justify-content:flex-start;white-space:nowrap}
-@media (max-width:520px){.chips.row4{display:grid;grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.chips.row4{display:grid;grid-template-columns:1fr 1fr}.chips.row4 .opt{white-space:normal;min-width:0;text-align:left}}
 .lv2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .ph{font-size:11.5px;color:var(--muted);font-weight:400;display:block}
 .gnum{display:flex;align-items:center;gap:8px}.gnum span{flex:none;width:22px;font-size:13px;color:var(--muted);text-align:right}
@@ -187,6 +187,7 @@ section,.sec{scroll-margin-top:64px}
 .gd .toplab,.toplab{font-size:12px!important;font-weight:500;color:var(--ink)!important}
 .sublab{font-size:11px;color:var(--muted)}
 label.sublab{display:flex;flex-direction:column;gap:4px}
+.sumq{font-size:15px;margin:0 0 8px;color:var(--ink)}
 .genta.plain{background:var(--field)}
 .subsec{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
 .subh{font-size:15px;font-weight:600;color:var(--blue);margin:0}
@@ -254,7 +255,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
       </div>
     </div>
   </header>
-  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-sheet">Sheet</button><button type="button" data-jump="s-fav">Enjoyed</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-found">Foundational</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button><button type="button" data-jump="s-rec">Receptive</button><button type="button" data-jump="s-vis">Visual</button><button type="button" data-jump="s-coop">Cooperation</button><button type="button" data-jump="s-pa">Pre-Academic</button><button type="button" data-jump="s-soc">Social</button><button type="button" data-jump="s-play">Play</button></nav>
+  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-sheet">Sheet</button><button type="button" data-jump="s-fav">Enjoyed</button><button type="button" data-jump="s-sum">Summary</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-found">Foundational</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button><button type="button" data-jump="s-rec">Receptive</button><button type="button" data-jump="s-vis">Visual</button><button type="button" data-jump="s-coop">Cooperation</button><button type="button" data-jump="s-pa">Pre-Academic</button><button type="button" data-jump="s-soc">Social</button><button type="button" data-jump="s-play">Play</button></nav>
 
   <div class="step" data-step="details" data-label="Details">
   <section class="card" id="s-details">
@@ -324,6 +325,21 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
     <div class="favlist" id="fav-n"></div>
     <button type="button" class="newbtn" data-favadd="n" style="align-self:flex-start">+ Add a new thing</button>
     <div id="fav-prev" hidden><p class="gl" style="margin-top:8px">What Parents Will Read</p><ul class="favprev" id="fav-prevlist"></ul></div>
+  </section>
+  </div>
+
+  <div class="step" data-step="sum" data-label="Summary">
+  <section class="card" id="s-sum">
+    <h2 class="blue-h" id="sum-h">Where the Child Is Now</h2>
+    <p class="hint">A short overview for parents. Tick what fits, and the paragraph below is written for you. Leave a group empty to leave it out (Requesting is needed).</p>
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div><h3 id="m-q1h" class="sumq"></h3><div id="m-q1" style="display:flex;flex-direction:column;gap:12px"></div></div>
+      <div><h3 id="t-q1h" class="sumq"></h3><div id="t-q1" style="display:flex;flex-direction:column;gap:12px"></div></div>
+      <div><h3 id="rl-q1h" class="sumq"></h3><div id="rl-q1" style="display:flex;flex-direction:column;gap:12px"></div></div>
+      <div><h3 id="v-q1h" class="sumq"></h3><div id="v-q1" style="display:flex;flex-direction:column;gap:12px"></div></div>
+    </div>
+    <div id="sum-prev" hidden><div class="row2" style="margin:14px 0 6px"><p class="gl" style="margin:0">What Parents Will Read</p><button type="button" class="newbtn" id="sum-reset" hidden>Use suggested text</button></div>
+    <textarea class="genta" id="sum-ta" rows="4" maxlength="1200" aria-label="Where the child is now" spellcheck="true"></textarea><p class="hint">You can edit this. Once edited, ticking chips won't change it until you tap <b>Use suggested text</b>.</p></div>
   </section>
   </div>
 
@@ -573,6 +589,8 @@ function favPasteApply(){const v=FV(),rows=favRows().filter(r=>r.kind);let n=0;
   save();renderFav();renderFavPaste(true);$("fav-pastemsg").textContent=n?n+" added. Check the lists below.":"Nothing new to add: everything is already in the lists.";}
 // ===== end favourites =====
 // ===== Skill areas (Manding, Tacting): shared engine =====
+const RUND=[["one","Follows 1-step instructions","1-step"],["two","Follows 2-step instructions","2-step"],["multi","Follows multi-step instructions","multi-step"]];
+const VANS=[["w12","Answers in 1–2 words","1–2 words"],["phr","Answers in short phrases","short phrases"],["full","Answers in full sentences","full sentences"],["chat","Has back-and-forth chats",""]];
 const TLEN=[["one","Single words","single words"],["two","2-word phrases","2-word phrases"],["three","3–4 word sentences","3–4 word sentences"],["long","Longer sentences","longer sentences"]];
 const WL=" while labelling";
 // [id, label, hint, subs, phrase builder]
@@ -1122,7 +1140,7 @@ const PLGEN={
 };
 const AR={
   m:{k:"m",sec:"s-mand",paste:"mands",behav:["calm","eye","spont"],title:"Manding (Requesting)",short:"Manding",required:true,prog:PROG,groups:PGROUPS,chip:CHIP,gen:GEN,mergeQ:true,
-     q1:n=>"1. How does "+n+" currently request items/activities/actions etc.?",
+     q1:n=>"How does "+n+" currently request items/activities/actions etc.?",
      q1groups:[["mode","Mode",MODE2,"row4"],["len","Currently Requests Using",LEN,""]],
      howHead:n=>"How "+n+" requests now",
      q1s(){const X=F.m,md=MODE2.filter(m=>(X.mode||{})[m[0]]).map(m=>m[2]),ln=LEN.filter(l=>(X.len||{})[l[0]]).map(l=>l[2]);if(!md.length&&!ln.length)return "";return (firstName()||"The child")+" currently requests"+(md.length?" using "+joinList(md):"")+(ln.length?(md.length?", mostly in ":" mostly in ")+joinList(ln):"")+".";},
@@ -1130,10 +1148,10 @@ const AR={
      noteWhen:"meals, play and outings",
      noteEnd:"when {he} asks on {his} own, respond quickly and praise {him}. Let {him} practise with family, friends and new people too."},
   t:{k:"t",sec:"s-tact",paste:"labels",behav:[],title:"Tacting (Labelling)",short:"Tacting",required:false,prog:TPROG,groups:TGROUPS,chip:TCHIP,gen:TGEN,mergeQ:false,
-     q1:n=>"1. How does "+n+" currently label things?",
+     q1:n=>"How does "+n+" currently label things?",
      q1groups:[["len","Currently Labels Using",TLEN,"row4"]],
      howHead:n=>"How "+n+" labels now",
-     q1s(){const ln=TLEN.filter(l=>(F.t.len||{})[l[0]]).map(l=>l[2]);return ln.length?(firstName()||"The child")+" currently labels mostly in "+joinList(ln)+".":"";},
+     q1s(){const ln=TLEN.filter(l=>(F.t.len||{})[l[0]]).map(l=>l[2]);return ln.length?"{He} labels things mostly in "+joinList(ln)+".":"";},
      titlePrefix:()=>"",
      noteWhen:"play, book reading and outings",
      noteEnd:"when {he} names things on {his} own, respond with interest and praise {him}. Let {him} practise with family, friends and new people too."},
@@ -1143,7 +1161,10 @@ const AR={
      noteWhen:"play, songs and daily routines",
      noteEnd:"when {he} copies you on {his} own, smile, cheer and copy {him} back. Let {him} practise with family, friends and new people too."},
   rl:{k:"rl",sec:"s-rec",paste:"receptive targets",behav:[],title:"Receptive (Listening & Understanding)",short:"Receptive",required:false,prog:RPROG,groups:RGROUPS,chip:RCHIP,gen:RGEN,mergeQ:false,
-     q1:()=>"",q1groups:[],howHead:n=>"",q1s(){return "";},
+     q1:n=>"How does "+n+" currently follow instructions?",
+     q1groups:[["und","Understanding",RUND,""]],
+     howHead:n=>"Understanding",
+     q1s(){const a=RUND.filter(l=>(F.rl.und||{})[l[0]]).map(l=>l[2]);return a.length?"{He} follows "+joinList(a)+" instructions.":"";},
      titlePrefix:()=>"",
      noteWhen:"play, meals and daily routines",
      noteEnd:"when {he} follows what you say on {his} own, praise {him} straight away. Let {him} practise with family, friends and new people too."},
@@ -1178,7 +1199,10 @@ const AR={
      noteWhen:"play dates, family time and outings",
      noteEnd:"when {he} plays or talks with other children on {his} own, praise {him} warmly so {he} enjoys being with others."},
   v:{k:"v",sec:"s-iv",paste:"intraverbal targets",behav:[],title:"Intraverbal (Answering & Conversation)",short:"Intraverbal",required:false,prog:VPROG,groups:VGROUPS,chip:VCHIP,gen:VGEN,mergeQ:false,
-     q1:()=>"",q1groups:[],howHead:n=>"",q1s(){return "";},
+     q1:n=>"How does "+n+" currently answer questions?",
+     q1groups:[["ans","Answering",VANS,""]],
+     howHead:n=>"Answering",
+     q1s(){const X=F.v.ans||{},a=VANS.filter(l=>l[2]&&X[l[0]]).map(l=>l[2]),parts=[];if(a.length)parts.push("answers questions in "+a.join(a.length>2?", ":" or ").replace(/, ([^,]*)$/," or $1"));if(X.chat)parts.push("has back-and-forth chats");return parts.length?"{He} "+parts.join(" and ")+".":"";},
      titlePrefix:()=>"",
      noteWhen:"meals, car rides and bedtime",
      noteEnd:"when {he} answers on {his} own, show interest and keep the chat going. Let {him} practise with family, friends and new people too."}
@@ -1194,10 +1218,9 @@ function P(A,id){const X=D(A);const r=X.p[id]||(X.p[id]={});if(!r.own)r.own={sub
 function O(A,i){const o=D(A).oth[i];if(!o.own)o.own={};if(!o.help)o.help={};if(o.lv){const L=o.lv===2?o.own:o.help;L.on=true;L.ex=L.ex||o.ex||"";delete o.lv;delete o.ex;}o.own.on=has((o.name||"").trim());o.help.on=false;return o;}
 const subsOk=(A,id,L)=>!A.PK[id].subs||Object.values(L.sub||{}).some(Boolean);
 function skillCount(A){const X=D(A);return A.prog.filter(p=>X.p[p[0]]&&X.p[p[0]].on).length+X.oth.filter(o=>has((o.name||"").trim())).length;}
-function areaUsed(A){const X=D(A);return skillCount(A)>0||A.q1groups.some(([g])=>Object.values(X[g]||{}).some(Boolean));}
+function areaUsed(A){return skillCount(A)>0;}
 
-function areaHTML(A){const k=A.k,q=A.q1groups.length>0,n2=q?2:1,n3=q?3:2;return '<h2 class="sec" id="'+A.sec+'">'+A.title+'</h2>'+
-  (q?'<section class="card"><h2 id="'+k+'-q1h"></h2><div id="'+k+'-q1" style="display:flex;flex-direction:column;gap:12px"></div><p class="hint">Tick all that apply.</p></section>':'')+
+function areaHTML(A){const k=A.k,q=false,n2=q?2:1,n3=q?3:2;return '<h2 class="sec" id="'+A.sec+'">'+A.title+'</h2>'+
   '<section class="card"><h2>'+n2+'. Skill Status/Progress – '+A.short+'</h2><div class="hint instr">Tick each skill the child has <b>mastered (does independently)</b> this period. Then, under <b>Mastered</b>, write the specific targets or how many (e.g. cup, spoon / more than 20).</div><div class="legend"><span><b class="lg sown"></b>Mastered, targets written</span><span><b class="lg todo"></b>Not finished (targets missing)</span></div>'+(A.paste?pasteBox(A):'')+'<p class="count" id="'+k+'-cnt"></p><div id="'+k+'-plist" class="plist"></div><p class="gl" style="margin-top:4px">Other Skills (if any)</p><div id="'+k+'-poth" style="display:flex;flex-direction:column;gap:8px"></div></section>'+
   '<section class="card" hidden><h2>Future Goals</h2><p class="hint">Behaviours that occur <b>with support</b> are added here by themselves. Untick any you don\'t want. Add the child\'s next targets below.</p><div id="'+k+'-autog"></div><p class="gl" style="margin-top:4px">Add any other goals that will be worked upon in the upcoming cycle:</p><div id="'+k+'-goals" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="newbtn" data-addgoal="'+k+'" id="'+k+'-addGoal" style="align-self:flex-start">+ Add another goal</button></section>'+
   '<section class="card"><h2>'+n3+'. Note to Parents for Generalization</h2><p class="hint">Written for you from the skills marked <b>Mastered (on own)</b> in section '+n2+'. Untick any home example that doesn\'t fit this child.</p><div id="'+k+'-genx"></div>'+
@@ -1205,11 +1228,24 @@ function areaHTML(A){const k=A.k,q=A.q1groups.length>0,n2=q?2:1,n3=q?3:2;return 
   '<p class="genintro">To practice mastered skills at home, you can:</p><textarea class="genta" id="'+k+'-genta" data-genta="'+k+'" rows="9" maxlength="1500" aria-label="Note to parents"></textarea><p class="hint genhint" id="'+k+'-genhint"></p></div></section>';}
 
 function renderQ1(A){
-  if(!A.q1groups.length)return;
+  if(!A.q1groups.length||!$(A.k+"-q1h"))return;
   $(A.k+"-q1h").textContent=A.q1(childName());
   const X=D(A);
   $(A.k+"-q1").innerHTML=A.q1groups.map(([g,lab,list,cls])=>'<div><p class="gl">'+esc(lab)+'</p><div class="chips '+cls+'">'+list.map(m=>cbBtn("data-q",A.k+"|"+g+"|"+m[0],!!(X[g]||{})[m[0]],m[1])).join("")+'</div></div>').join("");
+  renderSum();
 }
+const SUM_K=["m","t","rl","v"];
+function sumTitle(){return "Where "+(firstName()||"the Child")+" Is Now";}
+function sumAuto(){const n=firstName()||"The child",HE=F.gender==="Boy"?"He":F.gender==="Girl"?"She":n;const out=[];
+  SUM_K.forEach(k=>{let x=AR[k].q1s();if(!x)return;
+    if(!out.length)x=x.replace(/^\{He\} /,n+" currently ").replace(/^.* currently currently /,n+" currently ");
+    else x=x.replace(/^\{He\} /,HE+" ");
+    if(!out.length&&k==="m")x=x.replace(/^.*? currently requests/,n+" currently requests");
+    out.push(x);});
+  return pro(out.join(" "));}
+function sumText(){return typeof F.sumEdit==="string"?F.sumEdit.trim():sumAuto();}
+function renderSum(){const ta=$("sum-ta");if(!ta)return;$("sum-h").textContent=sumTitle();const t=sumAuto(),ed=typeof F.sumEdit==="string";
+  if(document.activeElement!==ta)ta.value=ed?F.sumEdit:t;$("sum-reset").hidden=!ed;$("sum-prev").hidden=!(ed?F.sumEdit.trim():t);}
 function lvBtn(A,kind,key,L,lvk,label){const on=!!L.on;return '<button type="button" class="opt lvt '+lvk+'" data-lt="'+A.k+"|"+kind+"|"+key+"|"+lvk+'" aria-pressed="'+on+'"><span class="cb" aria-hidden="true">✓</span>'+label+'</button>';}
 function lvLine(A,kind,key,L,s,lvk,hint){
   if(!L.on)return "";const ref=A.k+"|"+kind+"|"+key+"|"+lvk,eg=hint?hint.replace(/^[^:]*: /,""):"cup, spoon";
@@ -2093,7 +2129,7 @@ document.addEventListener("click",e=>{
   const d=t.dataset;
   if(d.ar!==undefined){F.ar[d.ar]=!F.ar[d.ar];save();renderAreas();refocus('[data-ar="'+d.ar+'"]');$("status").textContent="";return;}
   if(d.day){F.days[d.day]=!F.days[d.day];save();syncSet();refocus('[data-day="'+d.day+'"]');$("status").textContent="";return;}
-  if(d.gen){F.gender=d.gen;save();syncSet();renderCare();$("status").textContent="";return;}
+  if(d.gen){F.gender=d.gen;save();syncSet();renderCare();renderSum();$("status").textContent="";return;}
   if(d.set){F.setting=d.set;save();syncSet();$("status").textContent="";return;}
   if(d.q){const[k,g,v]=d.q.split("|"),X=F[k];X[g]=X[g]||{};X[g][v]=!X[g][v];save();renderQ1(AR[k]);refocus('[data-q="'+d.q+'"]');$("status").textContent="";return;}
 
@@ -2113,6 +2149,7 @@ document.addEventListener("click",e=>{
   if(d.padd){pasteApply(AR[d.padd]);return;}
   if(d.punfix){const[k,idx]=d.punfix.split("|"),A=AR[k],r=A._rows&&A._rows[+idx];if(r&&A.pfix)delete A.pfix[r.line];renderPastePrev(A);if(A._fromAll)renderAllPaste();return;}
   if(d.pclr){const A=AR[d.pclr];$(A.k+"-pastein").value="";A.pasted=false;A.pfix={};renderPastePrev(A);$(A.k+"-pastemsg").textContent="";return;}
+  if(t.id==="sum-reset"){delete F.sumEdit;save();$("sum-ta").value=sumAuto();renderSum();return;}
   if(d.greset){const A=AR[d.greset];delete D(A).genEdit;save();$(A.k+"-genta").value=genNote(A);renderNote(A);return;}
   if(d.gx){const[k,id]=d.gx.split("|"),X=F[k];X.gx=X.gx||{};X.gx[id]=!X.gx[id];save();refocus('[data-gx="'+d.gx+'"]');return;}
   if(d.addgoal){const A=AR[d.addgoal],X=D(A);if(X.goals.length<8){X.goals.push("");save();renderGoals(A);refocus('[data-g="'+A.k+'|'+(X.goals.length-1)+'"]');}return;}
@@ -2120,6 +2157,7 @@ document.addEventListener("click",e=>{
 
 document.addEventListener("input",e=>{
   const t=e.target,d=t.dataset;
+  if(t.id==="sum-ta"){if(t.value.trim()===sumAuto().trim())delete F.sumEdit;else F.sumEdit=t.value;save();$("sum-reset").hidden=typeof F.sumEdit!=="string";return;}
   if(t.id==="f-child"){F.child=t.value;save();renderObj();AL.forEach(renderQ1);renderCare();renderFavPrev();return;}
   if(t.id==="care-moment"){C().moment=t.value;save();return;}
   if(d.favn){const[k,i]=d.favn.split("|"),x=FV()[k][+i];if(x){x.n=t.value;save();}return;}
@@ -2182,7 +2220,7 @@ function validateAll(){
   {const v=FV(),bi=v.n.findIndex(x=>favName(x.n)&&!x.r);if(bi>=0){done(false,favTitle()+": pick how "+(firstName()||"the child")+" took to \u201c"+favName(v.n[bi].n)+"\u201d.");goTo(document.querySelector('[data-favs="n|'+bi+'"]'));return false;}}
   for(const A of AL){
     if(!A.required&&!areaUsed(A))continue;const X=D(A);
-    for(const [g,lab,list] of A.q1groups){if(!list.some(m=>(X[g]||{})[m[0]])){done(false,A.short+": tick at least one option under \""+lab+"\".");goTo($(A.k+"-q1"));return false;}}
+    if(A.required)for(const [g,lab,list] of A.q1groups){if(!list.some(m=>(X[g]||{})[m[0]])){done(false,sumTitle()+": tick at least one option under \""+lab+"\".");goTo($(A.k+"-q1"));return false;}}
     if(!skillCount(A)){done(false,A.short+": tick at least one skill under Skill Status/Progress.");goTo($(A.k+"-plist"));return false;}
     const {first,missing}=checkArea(A);
     if(first){done(false,A.short+": "+missing+" ticked skill"+(missing>1?"s are":" is")+" not finished. Look for the red boxes.");goTo(first);return false;}
@@ -2274,6 +2312,7 @@ function buildDocx(){
   const ct=careText();
   if(ct){kids.push(h("Note by Care Team"));ct.split(/\n\s*\n/).map(x=>x.replace(/\s*\n\s*/g," ").trim()).filter(Boolean).forEach(x=>kids.push(p(run(x),{spacing:{after:120}})));}
   {const fv=favReport();if(fv.length){kids.push(h(favTitle()));fv.forEach(([l,x])=>kids.push(p([run(l+": ",{bold:true}),run(x)],{bullet:{level:0},spacing:{after:60}})));}}
+  {const st=sumText();if(st){kids.push(h(sumTitle()));st.split(/\n\s*\n/).map(x=>x.replace(/\s*\n\s*/g," ").trim()).filter(Boolean).forEach(x=>kids.push(p(run(x),{spacing:{after:120}})));}}
   kids.push(h("Primary Areas Worked Upon this Reporting Period"));
   kids.push(p(run(objSentence())));
   {const ca=chosenAreas(),half=Math.ceil(ca.length/2),colA=ca.slice(0,half),colB=ca.slice(half);
@@ -2282,8 +2321,6 @@ function buildDocx(){
   AL.forEach((A,ai)=>{
     if(!A.required&&!areaUsed(A))return;
     kids.push(p(run(A.title,{bold:true,size:26,color:PURPLE}),{spacing:{before:280,after:100},border:{bottom:{style:BorderStyle.SINGLE,size:8,color:PURPLE,space:4}}}));
-    const rs=A.q1s();
-    if(rs)kids.push(p([run(A.howHead(firstName()||"the child")+": ",{bold:true}),run(rs)],{spacing:{before:120,after:80}}));
     const so=statusBullets(A,"own"),sh=statusBullets(A,"help");
     if(so.length||sh.length)kids.push(h("Skill Status/Progress",22));
     const blt=b=>kids.push(p([run(b.lead+": ",{bold:true}),run(b.text)],{bullet:{level:0},spacing:{after:50}}));
