@@ -254,7 +254,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
       </div>
     </div>
   </header>
-  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-sheet">Sheet</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-fav">Enjoyed</button><button type="button" data-jump="s-found">Foundational</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button><button type="button" data-jump="s-rec">Receptive</button><button type="button" data-jump="s-vis">Visual</button><button type="button" data-jump="s-coop">Cooperation</button><button type="button" data-jump="s-pa">Pre-Academic</button><button type="button" data-jump="s-soc">Social</button><button type="button" data-jump="s-play">Play</button></nav>
+  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-sheet">Sheet</button><button type="button" data-jump="s-fav">Enjoyed</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-found">Foundational</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button><button type="button" data-jump="s-rec">Receptive</button><button type="button" data-jump="s-vis">Visual</button><button type="button" data-jump="s-coop">Cooperation</button><button type="button" data-jump="s-pa">Pre-Academic</button><button type="button" data-jump="s-soc">Social</button><button type="button" data-jump="s-play">Play</button></nav>
 
   <div class="step" data-step="details" data-label="Details">
   <section class="card" id="s-details">
@@ -284,11 +284,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
     </div>
       <div class="subsec" id="s-care">
     <h3 class="subh">Note by Care Team</h3>
-    <p class="gl">What the Child Brings to Sessions:</p>
-    <p class="hint">Tick 2–4.</p>
-    <div class="chips str2" id="care-str"></div>
-    <p class="err" id="care-strmsg" hidden></p>
-    <p class="gl" style="margin-top:6px">A Notable Moment</p>
+    <p class="gl">A Notable Moment</p>
     <p class="hint">Write it in your own words, in short simple sentences. Capitals, spacing and full stops are fixed for you below. Misspelt words are underlined in red.</p>
     <textarea class="genta plain" id="care-moment" rows="5" maxlength="1200" spellcheck="true" placeholder="e.g. in ek do ek do game partner was not there. he went and found a friend by himself and played the full game"></textarea>
     <div id="care-prev" hidden>
@@ -314,21 +310,11 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
   </section>
   </div>
 
-  <div class="step" data-step="obj" data-label="Objectives">
-  <section class="card" id="s-obj">
-    <h2 class="blue-h">Primary Objectives for this Reporting Period</h2>
-    <p id="objText" style="margin:0;font-size:14px"></p>
-    <p class="gl" style="margin-top:4px">Areas Worked On</p>
-    <p class="hint">Tick every area worked on. Only ticked areas go in the report. Pasting the Maintenance Sheet ticks them for you.</p>
-    <div id="areas" class="areas2"></div>
-  </section>
-  </div>
-
   <div class="step" data-step="fav" data-label="Enjoyed">
   <section class="card" id="s-fav">
     <h2 class="blue-h" id="fav-h">What the Child Enjoyed This Term</h2>
     <p class="hint">Optional. Leave it empty to leave this part out of the report.</p>
-    <details class="paste"><summary>Shortcut: paste rows from the Favourites tab</summary><p class="hint">In the <b>Maintenance Sheet</b>, open the <b>Favourites</b> tab, select the rows (from <i>Added By</i> to <i>Month</i>, all columns), copy, and paste them below. Only rows dated within this report’s period are added.</p><textarea class="genta plain" id="fav-pastein" rows="5" placeholder="Paste here"></textarea><div id="fav-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" id="fav-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" id="fav-pasteclr">Clear box</button></div><p class="hint" id="fav-pastemsg" style="color:var(--ok)"></p></details>
+    <details class="paste"><summary>Shortcut: paste rows from the Favourites tab</summary><p class="hint">In the <b>Maintenance Sheet</b>, open the <b>Favourites</b> tab, select everything (Ctrl+A, or ⌘A on a Mac), copy, and paste it below. Both lists (Favourites and New things) are read, and only items from this report’s months are added.</p><textarea class="genta plain" id="fav-pastein" rows="5" placeholder="Paste here"></textarea><div id="fav-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" id="fav-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" id="fav-pasteclr">Clear box</button></div><p class="hint" id="fav-pastemsg" style="color:var(--ok)"></p></details>
     <p class="gl" style="margin-top:4px">Favourites</p>
     <p class="hint">Toys, activities, sensory play, songs or food the child kept choosing.</p>
     <div class="favlist" id="fav-f"></div>
@@ -338,6 +324,16 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
     <div class="favlist" id="fav-n"></div>
     <button type="button" class="newbtn" data-favadd="n" style="align-self:flex-start">+ Add a new thing</button>
     <div id="fav-prev" hidden><p class="gl" style="margin-top:8px">What Parents Will Read</p><ul class="favprev" id="fav-prevlist"></ul></div>
+  </section>
+  </div>
+
+  <div class="step" data-step="obj" data-label="Objectives">
+  <section class="card" id="s-obj">
+    <h2 class="blue-h">Primary Areas Worked Upon this Reporting Period</h2>
+    <p id="objText" style="margin:0;font-size:14px"></p>
+    <p class="gl" style="margin-top:4px">Areas Worked On</p>
+    <p class="hint">Tick every area worked on. Only ticked areas go in the report. Pasting the Maintenance Sheet ticks them for you.</p>
+    <div id="areas" class="areas2"></div>
   </section>
   </div>
 
@@ -493,7 +489,7 @@ function tidyText(t){
 }
 function careNote(){
   const c=C(),n=firstName()||"The child";
-  const st=CARE_STR.filter(s=>c.str[s[0]]).map(s=>s[2]);
+  const st=[];   // "What the child brings to sessions" was removed: the note is the notable moment only
   const mo=tidyText(c.moment);
   let p1="";
   if(st.length)p1=n+" brings "+joinList(st)+" into every session.";
@@ -502,10 +498,10 @@ function careNote(){
   return p1;
 }
 function careText(){const c=C(),t=(typeof c.edit==="string"?c.edit.replace(CARE_END,""):careNote()).trim();return t||typeof c.edit==="string"?t+"\n\n"+CARE_END:"";}
-function careUsed(){const c=C();return careStrCount()>0||!!(c.moment||"").trim()||typeof c.edit==="string";}
+function careUsed(){const c=C();return !!(c.moment||"").trim()||typeof c.edit==="string";}
 function renderCare(){
   const c=C();
-  $("care-str").innerHTML=CARE_STR.map(s=>cbBtn("data-cs",s[0],!!c.str[s[0]],s[1])).join("");
+  if($("care-str"))$("care-str").innerHTML=CARE_STR.map(s=>cbBtn("data-cs",s[0],!!c.str[s[0]],s[1])).join("");
   if(document.activeElement!==$("care-moment"))$("care-moment").value=c.moment||"";
   renderCarePrev();
 }
@@ -542,7 +538,20 @@ function renderFav(){const v=FV();if(!$("fav-f"))return;
 function renderFavPrev(){if(!$("fav-h"))return;$("fav-h").textContent=favTitle();const o=favReport();$("fav-prev").hidden=!o.length;
   $("fav-prevlist").innerHTML=o.map(x=>'<li><b>'+esc(x[0])+':</b> '+esc(x[1])+'</li>').join("");}
 function favUsed(){return favReport().length>0;}
-// Favourites tab row: Added By | Item | Type | Favourite or New | Child's response | Date | Month
+// Favourites tab, two lists side by side: Added By | Item | Type | Month | (gap) | Added By | Item | How the child took to it | Month
+const FAV_MON=/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}\b/i;
+function favParse2(c,line){const out=[],months=reportMonths();
+  [[1,2,3,"f"],[6,7,8,"n"]].forEach(([ii,xi,mi,kind])=>{const it=c[ii]||"";if(!favName(it)||/^item\b/i.test(it))return;
+    const lab=(kind==="f"?"Favourite: ":"New: ")+it,month=((c[mi]||"").match(FAV_MON)||[""])[0];
+    if(!month){out.push({line:lab,why:"no month"});return;}
+    if(months.indexOf(month.toLowerCase())<0){out.push({line:lab,why:month+", outside this report\u2019s period"});return;}
+    if(kind==="f"){const ty=c[xi]||"";out.push({line:lab,kind,n:favName(it),t:ty?(FAV_T.find(x=>x[1].toLowerCase().split(/\W/)[0]===ty.toLowerCase().split(/\W/)[0])||["oth"])[0]:"oth"});}
+    else{const resp=(c[xi]||"").toLowerCase();out.push({line:lab,kind,n:favName(it),r:/enjoy/.test(resp)?"e":/used|getting/.test(resp)?"g":/not|no\b/.test(resp)?"x":""});}});
+  return out;}
+function favParseAny(line){const c=line.split("\t").map(x=>x.trim());
+  if(c.some((x,i)=>i>=1&&/^(favou?rite|new)$/i.test(x)))return [favParse(line)].filter(Boolean);   // older one-list tab
+  return favParse2(c,line);}
+// Older Favourites tab row: Added By | Item | Type | Favourite or New | Child's response | Date | Month
 function favParse(line){const c=line.split("\t").map(x=>x.trim());
   const ki=c.findIndex((x,i)=>i>=1&&/^(favou?rite|new)\b/i.test(x));if(ki<1||/\bor\b/i.test(c[ki]))return null;
   const it=ki>=2?c[ki-2]:c[ki-1],ty=ki>=2?c[ki-1]:"";
@@ -552,7 +561,7 @@ function favParse(line){const c=line.split("\t").map(x=>x.trim());
   const t=(FAV_T.find(x=>x[1].toLowerCase().split(/\W/)[0]===ty.toLowerCase().split(/\W/)[0])||["toy"])[0];
   const r=/enjoy/.test(resp)?"e":/used|getting/.test(resp)?"g":/not|no\b/.test(resp)?"x":"";
   return isNew?{line,kind:"n",n:favName(it),r}:{line,kind:"f",n:favName(it),t};}
-function favRows(){return ($("fav-pastein").value||"").split(/\r?\n/).filter(l=>l.trim()).map(favParse).filter(Boolean);}
+function favRows(){return ($("fav-pastein").value||"").split(/\r?\n/).filter(l=>l.trim()).flatMap(favParseAny);}
 function renderFavPaste(added){const rows=favRows(),el=$("fav-pasteprev");if(!rows.length){el.innerHTML="";$("fav-pasteadd").disabled=true;return;}
   const ok=rows.filter(r=>r.kind).length,rl={e:"enjoyed it",g:"getting used to it",x:"not interested yet"};
   el.innerHTML='<p class="hint" style="margin:0 0 4px">'+ok+' of '+rows.length+(added?' lines added':' lines will be added')+'</p><ul class="pvl">'+rows.map(r=>r.kind?'<li>'+(added?'<b style="color:var(--ok)">✓</b> ':'')+'<b>'+(r.kind==="f"?"Favourite":"New")+'</b>: '+esc(r.n)+(r.kind==="f"?' ('+esc(FAV_T.find(x=>x[0]===r.t)[1].toLowerCase())+')':r.r?' ('+rl[r.r]+')':' <span class="pflag">⚠ no response: pick it below</span>')+'</li>':'<li class="bad"><span class="pl">'+esc(r.line.replace(/\t/g," · "))+'</span> ✗ '+esc(r.why)+'</li>').join("")+'</ul>';
@@ -2170,7 +2179,6 @@ function validateAll(){
   if(!DAYS.some(x=>F.days[x[0]])){done(false,"Tick the session days.");goTo(document.querySelector("[data-day]"));return false;}
   if(!F.hrs){done(false,"Choose hours per day.");goTo($("f-hrs"));return false;}
   if(!chosenAreas().length){done(false,"Tick at least one area worked on.");goTo(document.querySelector("[data-ar]"));return false;}
-  if(careUsed()&&typeof C().edit!=="string"&&careStrCount()<2){done(false,"Note by Care Team: tick 2–4 things the child brings to sessions.");goTo($("s-care"));return false;}
   {const v=FV(),bi=v.n.findIndex(x=>favName(x.n)&&!x.r);if(bi>=0){done(false,favTitle()+": pick how "+(firstName()||"the child")+" took to \u201c"+favName(v.n[bi].n)+"\u201d.");goTo(document.querySelector('[data-favs="n|'+bi+'"]'));return false;}}
   for(const A of AL){
     if(!A.required&&!areaUsed(A))continue;const X=D(A);
@@ -2265,12 +2273,12 @@ function buildDocx(){
   kids.push(details);
   const ct=careText();
   if(ct){kids.push(h("Note by Care Team"));ct.split(/\n\s*\n/).map(x=>x.replace(/\s*\n\s*/g," ").trim()).filter(Boolean).forEach(x=>kids.push(p(run(x),{spacing:{after:120}})));}
-  kids.push(h("Primary Objectives for this Reporting Period"));
+  {const fv=favReport();if(fv.length){kids.push(h(favTitle()));fv.forEach(([l,x])=>kids.push(p([run(l+": ",{bold:true}),run(x)],{bullet:{level:0},spacing:{after:60}})));}}
+  kids.push(h("Primary Areas Worked Upon this Reporting Period"));
   kids.push(p(run(objSentence())));
   {const ca=chosenAreas(),half=Math.ceil(ca.length/2),colA=ca.slice(0,half),colB=ca.slice(half);
     if(ca.length<3)ca.forEach(a=>kids.push(bullet(a)));
     else kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:[7650,7650],borders:{top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none},rows:[new TableRow({children:[colA,colB].map(c=>new TableCell({borders:noB,margins:{top:0,bottom:0,left:0,right:120},children:c.length?c.map(x=>bullet(x)):[new Paragraph({children:[]})]}))})]}));}
-  {const fv=favReport();if(fv.length){kids.push(h(favTitle()));fv.forEach(([l,x])=>kids.push(p([run(l+": ",{bold:true}),run(x)],{bullet:{level:0},spacing:{after:60}})));}}
   AL.forEach((A,ai)=>{
     if(!A.required&&!areaUsed(A))return;
     kids.push(p(run(A.title,{bold:true,size:26,color:PURPLE}),{spacing:{before:280,after:100},border:{bottom:{style:BorderStyle.SINGLE,size:8,color:PURPLE,space:4}}}));
