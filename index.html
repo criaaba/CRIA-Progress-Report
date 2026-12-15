@@ -372,7 +372,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
 
   <div id="areas-root" style="display:flex;flex-direction:column;gap:16px"></div>
 
-  <p class="hint" style="text-align:center">Both files have blank lines for each therapist and the supervisor to sign. Your answers are saved on this device until you tap <b>Clear form</b>.</p>
+  <p class="hint" style="text-align:center">Your answers are saved on this device until you tap <b>Clear form</b>.</p>
 </div>
 
 <div class="bottom"><div class="in">
@@ -2384,12 +2384,6 @@ function buildDocx(){
     const gn=noteText(A);
     if(gn){kids.push(p([run("Note to Parents for Generalization: ",{bold:true}),run(GI.replace(/:$/," -"))],{spacing:{before:200,after:60}}));gn.split(/\n+/).map(l=>l.trim()).filter(Boolean).forEach(l=>{const m=l.match(/^[\u2022\-*]\s*(.*)$/);kids.push(m?bullet(m[1]):p(run(l)));});}
   });
-  kids.push(h("Sign-off"));
-  kids.push(p(run("Sign only after checking every tick. Keep this form in the child's file.",{size:18,color:GREY})));
-  const sigRows=[new TableRow({children:[lab(""),lab("Name"),lab("Signature"),lab("Date")]})]
-    .concat(therapists().map((n,i)=>new TableRow({height:{value:560,rule:"atLeast"},children:[lab(therapists().length>1?"Therapist "+(i+1):"Therapist"),cell(n),cell(""),cell("")]})))
-    .concat(F.sup.trim()?[new TableRow({height:{value:560,rule:"atLeast"},children:[lab("Supervisor"),cell(F.sup.trim()),cell(""),cell("")]})]:[]);
-  kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:[1800,2700,3000,2100],rows:sigRows}));
   kids.push(p(run("CRIA  ·  Inspiration. Hope. Respecting Neurodiversity.",{size:16,color:"8C8C8C",italics:true}),{alignment:AlignmentType.CENTER,spacing:{before:400}}));
   const doc=new Document({
     numbering:{config:[{reference:"goals",levels:[{level:0,format:LevelFormat.DECIMAL,text:"%1.",alignment:AlignmentType.LEFT,style:{paragraph:{indent:{left:540,hanging:360}}}}]}]},
