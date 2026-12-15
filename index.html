@@ -2311,20 +2311,20 @@ $("dlw").addEventListener("click",async()=>{
 
 function buildDocx(){
   const D=window.docx;
-  const {Document,Packer,Paragraph,TextRun,ImageRun,Table,TableRow,TableCell,WidthType,AlignmentType,BorderStyle,ShadingType,LevelFormat,VerticalAlign,ExternalHyperlink,PageOrientation}=D;
+  const {Footer,PageNumber,Document,Packer,Paragraph,TextRun,ImageRun,Table,TableRow,TableCell,WidthType,AlignmentType,BorderStyle,ShadingType,LevelFormat,VerticalAlign,ExternalHyperlink,PageOrientation}=D;
   const INK="1D2233",BLUE="1A7EC2",PURPLE="7B4BB0",GREY="5B6275",LINE="B4BAC8";
-  const run=(t,o)=>new TextRun(Object.assign({text:t,font:"Calibri",size:21,color:INK},o||{}));
+  const run=(t,o)=>new TextRun(Object.assign({text:t,font:"Times New Roman",size:24,color:INK},o||{}));
   const p=(children,o)=>new Paragraph(Object.assign({children:Array.isArray(children)?children:[children],spacing:{after:80}},o||{}));
-  const h=(t,size,color,o)=>p(run(t,{bold:true,size:size||24,color:color||INK}),Object.assign({spacing:{before:240,after:100}},o||{}));
+  const h=(t,size,color,o)=>p(run(t,{bold:true,size:size||28,color:color||INK}),Object.assign({spacing:{before:240,after:100}},o||{}));
   const border={style:BorderStyle.SINGLE,size:4,color:LINE};
   const borders={top:border,bottom:border,left:border,right:border};
   const cell=(t,o)=>new TableCell(Object.assign({borders,verticalAlign:VerticalAlign.CENTER,margins:{top:90,bottom:90,left:110,right:110},children:[new Paragraph({children:[run(t||"",o&&o.run)]})]},o&&o.cell||{}));
   const lab=(t)=>cell(t,{run:{bold:true}});
   // compact details table: 3 label/value pairs per row
-  const dcell=(t,b)=>new TableCell({borders,verticalAlign:VerticalAlign.CENTER,margins:{top:35,bottom:35,left:90,right:90},shading:b?{type:ShadingType.CLEAR,fill:"F7F8FA",color:"auto"}:undefined,children:[new Paragraph({spacing:{after:0},children:[run(t||"",b?{bold:true,size:19}:{size:19})]})]});
+  const dcell=(t,b)=>new TableCell({borders,verticalAlign:VerticalAlign.CENTER,margins:{top:35,bottom:35,left:90,right:90},shading:b?{type:ShadingType.CLEAR,fill:"F7F8FA",color:"auto"}:undefined,children:[new Paragraph({spacing:{after:0},children:[run(t||"",b?{bold:true,size:24}:{size:24})]})]});
   const pair=(l,v)=>[dcell(l,true),dcell(v,false)];
-  const details=new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:[1750,2850,1900,2750,1800,4250],rows:[
-    new TableRow({children:[new TableCell({borders,columnSpan:6,shading:{type:ShadingType.CLEAR,fill:"F0E9F8",color:"auto"},margins:{top:50,bottom:50,left:90,right:90},children:[new Paragraph({spacing:{after:0},alignment:AlignmentType.CENTER,children:[run("Progress Report",{bold:true,size:26,color:PURPLE})]})]})]}),
+  const details=new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:[2050,2550,2150,2250,2150,4150],rows:[
+    new TableRow({children:[new TableCell({borders,columnSpan:6,shading:{type:ShadingType.CLEAR,fill:"F0E9F8",color:"auto"},margins:{top:50,bottom:50,left:90,right:90},children:[new Paragraph({spacing:{after:0},alignment:AlignmentType.CENTER,children:[run("Progress Report",{bold:true,size:30,color:PURPLE})]})]})]}),
     new TableRow({children:[...pair("Child Name",F.child),...pair("Age",F.age?F.age+" years":""),...pair("Gender",F.gender)]}),
     new TableRow({children:[...pair("Reporting Period",period()),...pair("Therapy Start Date",startDate()),...pair("Therapy Setting",F.setting)]}),
     new TableRow({children:[...pair(therapists().length>1?"Therapists":"Therapist",therapists().join(", ")),...pair("Supervisor",F.sup.trim()||"None"),...pair("Session Frequency",freq())]})
@@ -2339,55 +2339,57 @@ function buildDocx(){
     new TableRow({children:[
       new TableCell({borders:noB,verticalAlign:VerticalAlign.CENTER,margins:{top:0,bottom:0,left:0,right:0},children:[new Paragraph({children:[new ImageRun({data:logoBytes(),transformation:{width:72,height:40}})]})]}),
       new TableCell({borders:noB,verticalAlign:VerticalAlign.CENTER,margins:{top:0,bottom:0,left:0,right:0},children:[
-        rp([run("Shahpur Jat, New Delhi 110049",{size:18,color:GREY})]),
-        rp([new ExternalHyperlink({link:"https://www.criafoundation.org/",children:[run("www.criafoundation.org",{size:18,color:PURPLE})]})])
+        rp([run("Shahpur Jat, New Delhi 110049",{size:20,color:GREY})]),
+        rp([new ExternalHyperlink({link:"https://www.criafoundation.org/",children:[run("www.criafoundation.org",{size:20,color:PURPLE})]})])
       ]})
     ]})
   ]}));
-  kids.push(new Paragraph({spacing:{before:80,after:200},border:{bottom:{style:BorderStyle.SINGLE,size:8,color:PURPLE,space:1}},children:[]}));
+  kids.push(new Paragraph({spacing:{before:40,after:140},border:{bottom:{style:BorderStyle.SINGLE,size:8,color:PURPLE,space:1}},children:[]}));
   kids.push(details);
   // ----- page 1 overview: two soft boxes side by side, then the areas worked on -----
   const paras=t=>t.split(/\n\s*\n/).map(x=>x.replace(/\s*\n\s*/g," ").trim()).filter(Boolean);
-  const oh=(t,first)=>p(run(t,{bold:true,size:22,color:PURPLE}),{spacing:{before:first?0:200,after:70},border:{bottom:{style:BorderStyle.SINGLE,size:4,color:"D9CCEB",space:2}}});
-  const op=(c,o)=>p(c,Object.assign({spacing:{after:70,line:264}},o||{}));
+  const oh=(t,first)=>p(run(t,{bold:true,size:26,color:PURPLE}),{spacing:{before:first?0:160,after:60},border:{bottom:{style:BorderStyle.SINGLE,size:4,color:"D9CCEB",space:2}}});
+  const op=(c,o)=>p(c,Object.assign({spacing:{after:60,line:256}},o||{}));
   const secs=[];
-  {const ct=careText();if(ct)secs.push(["Note by Care Team",paras(ct).map(x=>op(run(x,{size:20})))]);}
-  {const fv=favReport();if(fv.length)secs.push([favTitle(),fv.map(([l,x])=>op([run(l+": ",{bold:true,size:20}),run(x,{size:20})],{bullet:{level:0},spacing:{after:50,line:264}}))]);}
-  {const st=sumText();if(st)secs.push([sumTitle(),paras(st).map(x=>op(run(x,{size:20})))]);}
-  {const bt=behText();if(bt)secs.push(["Behavior Supports",[op(run(bt,{size:20}))]]);}
+  {const ct=careText();if(ct)secs.push(["Note by Care Team",paras(ct).map(x=>op(run(x,{size:24})))]);}
+  {const fv=favReport();if(fv.length)secs.push([favTitle(),fv.map(([l,x])=>op([run(l+": ",{bold:true,size:24}),run(x,{size:24})],{bullet:{level:0},spacing:{after:40,line:256}}))]);}
+  {const st=sumText();if(st)secs.push([sumTitle(),paras(st).map(x=>op(run(x,{size:24})))]);}
+  {const bt=behText();if(bt)secs.push(["Behavior Supports",[op(run(bt,{size:24}))]]);}
   kids.push(new Paragraph({spacing:{after:120},children:[]}));
   if(secs.length){
     const cut=secs.length<2?secs.length:Math.ceil(secs.length/2);
     const colOf=list=>list.reduce((a,[t,ps],i)=>a.concat([oh(t,i===0)],ps),[]);
-    const box=list=>new TableCell({borders:noB,shading:{type:ShadingType.CLEAR,fill:"F8F5FC",color:"auto"},margins:{top:140,bottom:140,left:180,right:180},children:list.length?colOf(list):[new Paragraph({children:[]})]});
+    const box=list=>new TableCell({borders:noB,shading:{type:ShadingType.CLEAR,fill:"F8F5FC",color:"auto"},margins:{top:110,bottom:110,left:170,right:170},children:list.length?colOf(list):[new Paragraph({children:[]})]});
     const gap=()=>new TableCell({borders:noB,children:[new Paragraph({children:[]})]});
     const L=secs.slice(0,cut),R=secs.slice(cut);
     kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:R.length?[7500,300,7500]:[15300],borders:{top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none},
       rows:[new TableRow({children:R.length?[box(L),gap(),box(R)]:[box(L)]})]}));
   }
-  kids.push(p(run("Primary Areas Worked Upon this Reporting Period",{bold:true,size:22,color:PURPLE}),{spacing:{before:240,after:70},border:{bottom:{style:BorderStyle.SINGLE,size:4,color:"D9CCEB",space:2}}}));
-  kids.push(p(run(objSentence(),{size:20})));
+  kids.push(p(run("Primary Areas Worked Upon this Reporting Period",{bold:true,size:26,color:PURPLE}),{spacing:{before:180,after:60},border:{bottom:{style:BorderStyle.SINGLE,size:4,color:"D9CCEB",space:2}}}));
+  kids.push(p(run(objSentence(),{size:24})));
   {const ca=chosenAreas(),n=ca.length<4?1:3,per=Math.ceil(ca.length/n),cols=[...Array(n)].map((_,i)=>ca.slice(i*per,(i+1)*per));
-    const sb=t=>p(run(t,{size:20}),{bullet:{level:0},spacing:{after:40}});
+    const sb=t=>p(run(t,{size:24}),{bullet:{level:0},spacing:{after:40}});
     if(n===1)ca.forEach(a=>kids.push(sb(a)));
     else kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:[5100,5100,5100],borders:{top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none},rows:[new TableRow({children:cols.map(c=>new TableCell({borders:noB,margins:{top:0,bottom:0,left:0,right:120},children:c.length?c.map(sb):[new Paragraph({children:[]})]}))})]}));}
   let firstArea=true;
   AL.forEach((A,ai)=>{
     if(!A.required&&!areaUsed(A))return;
-    kids.push(p(run(A.title,{bold:true,size:26,color:PURPLE}),{pageBreakBefore:firstArea,spacing:{before:firstArea?0:280,after:100},border:{bottom:{style:BorderStyle.SINGLE,size:8,color:PURPLE,space:4}}}));firstArea=false;
+    kids.push(p(run(A.title,{bold:true,size:30,color:PURPLE}),{pageBreakBefore:firstArea,spacing:{before:firstArea?0:280,after:100},border:{bottom:{style:BorderStyle.SINGLE,size:8,color:PURPLE,space:4}}}));firstArea=false;
     const so=statusBullets(A,"own"),sh=statusBullets(A,"help");
     if(so.length||sh.length)kids.push(h("Skill Status/Progress",22));
     const blt=b=>kids.push(p([run(b.lead+": ",{bold:true}),run(b.text)],{bullet:{level:0},spacing:{after:50}}));
-    if(so.length){kids.push(p([run(" Mastered (on own) ",{bold:true,size:18,color:"27500A",shading:{type:ShadingType.CLEAR,fill:"EAF3DE",color:"auto"}}),run("  "+statusIntro("own"))],{spacing:{before:60,after:60}}));so.forEach(blt);}
-    if(sh.length){kids.push(p([run(" With help ",{bold:true,size:18,color:"633806",shading:{type:ShadingType.CLEAR,fill:"FAEEDA",color:"auto"}}),run("  "+statusIntro("help"))],{spacing:{before:120,after:60}}));sh.forEach(blt);}
+    if(so.length){kids.push(p([run(" Mastered (on own) ",{bold:true,size:20,color:"27500A",shading:{type:ShadingType.CLEAR,fill:"EAF3DE",color:"auto"}}),run("  "+statusIntro("own"))],{spacing:{before:60,after:60}}));so.forEach(blt);}
+    if(sh.length){kids.push(p([run(" With help ",{bold:true,size:20,color:"633806",shading:{type:ShadingType.CLEAR,fill:"FAEEDA",color:"auto"}}),run("  "+statusIntro("help"))],{spacing:{before:120,after:60}}));sh.forEach(blt);}
     // Future Goals removed from the report: it describes progress only
     const gn=noteText(A);
     if(gn){kids.push(p([run("Note to Parents for Generalization: ",{bold:true}),run(GI.replace(/:$/," -"))],{spacing:{before:200,after:60}}));gn.split(/\n+/).map(l=>l.trim()).filter(Boolean).forEach(l=>{const m=l.match(/^[\u2022\-*]\s*(.*)$/);kids.push(m?bullet(m[1]):p(run(l)));});}
   });
-  kids.push(p(run("CRIA  ·  Inspiration. Hope. Respecting Neurodiversity.",{size:16,color:"8C8C8C",italics:true}),{alignment:AlignmentType.CENTER,spacing:{before:400}}));
   const doc=new Document({
+    styles:{default:{document:{run:{font:"Times New Roman",size:24}}}},
     numbering:{config:[{reference:"goals",levels:[{level:0,format:LevelFormat.DECIMAL,text:"%1.",alignment:AlignmentType.LEFT,style:{paragraph:{indent:{left:540,hanging:360}}}}]}]},
-    sections:[{properties:{page:{size:{width:11906,height:16838,orientation:PageOrientation.LANDSCAPE},margin:{top:720,bottom:720,left:720,right:720}}},children:kids}]
+    sections:[{properties:{page:{size:{width:11906,height:16838,orientation:PageOrientation.LANDSCAPE},margin:{top:720,bottom:720,left:720,right:720}}},footers:{default:new Footer({children:[new Paragraph({alignment:AlignmentType.CENTER,run:{font:"Times New Roman",size:18,color:"8C8C8C"},children:[
+      new TextRun({text:"CRIA  \u00b7  Inspiration. Hope. Respecting Neurodiversity.",font:"Times New Roman",size:18,color:"8C8C8C",italics:true}),
+      new TextRun({text:"      Page ",font:"Times New Roman",size:18,color:"8C8C8C"}),new TextRun({children:[PageNumber.CURRENT],font:"Times New Roman",size:18,color:"8C8C8C"}),new TextRun({text:" of ",font:"Times New Roman",size:18,color:"8C8C8C"}),new TextRun({children:[PageNumber.TOTAL_PAGES],font:"Times New Roman",size:18,color:"8C8C8C"})]})]})},children:kids}]
   });
   return Packer.toBlob(doc);
 }
