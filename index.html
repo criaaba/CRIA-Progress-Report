@@ -2346,19 +2346,35 @@ function buildDocx(){
   ]}));
   kids.push(new Paragraph({spacing:{before:80,after:200},border:{bottom:{style:BorderStyle.SINGLE,size:8,color:PURPLE,space:1}},children:[]}));
   kids.push(details);
-  const ct=careText();
-  if(ct){kids.push(h("Note by Care Team"));ct.split(/\n\s*\n/).map(x=>x.replace(/\s*\n\s*/g," ").trim()).filter(Boolean).forEach(x=>kids.push(p(run(x),{spacing:{after:120}})));}
-  {const fv=favReport();if(fv.length){kids.push(h(favTitle()));fv.forEach(([l,x])=>kids.push(p([run(l+": ",{bold:true}),run(x)],{bullet:{level:0},spacing:{after:60}})));}}
-  {const st=sumText();if(st){kids.push(h(sumTitle()));st.split(/\n\s*\n/).map(x=>x.replace(/\s*\n\s*/g," ").trim()).filter(Boolean).forEach(x=>kids.push(p(run(x),{spacing:{after:120}})));}}
-  {const bt=behText();if(bt){kids.push(h("Behavior Supports"));kids.push(p(run(bt),{spacing:{after:120}}));}}
-  kids.push(h("Primary Areas Worked Upon this Reporting Period"));
-  kids.push(p(run(objSentence())));
-  {const ca=chosenAreas(),half=Math.ceil(ca.length/2),colA=ca.slice(0,half),colB=ca.slice(half);
-    if(ca.length<3)ca.forEach(a=>kids.push(bullet(a)));
-    else kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:[7650,7650],borders:{top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none},rows:[new TableRow({children:[colA,colB].map(c=>new TableCell({borders:noB,margins:{top:0,bottom:0,left:0,right:120},children:c.length?c.map(x=>bullet(x)):[new Paragraph({children:[]})]}))})]}));}
+  // ----- page 1 overview: two soft boxes side by side, then the areas worked on -----
+  const paras=t=>t.split(/\n\s*\n/).map(x=>x.replace(/\s*\n\s*/g," ").trim()).filter(Boolean);
+  const oh=(t,first)=>p(run(t,{bold:true,size:22,color:PURPLE}),{spacing:{before:first?0:200,after:70},border:{bottom:{style:BorderStyle.SINGLE,size:4,color:"D9CCEB",space:2}}});
+  const op=(c,o)=>p(c,Object.assign({spacing:{after:70,line:264}},o||{}));
+  const secs=[];
+  {const ct=careText();if(ct)secs.push(["Note by Care Team",paras(ct).map(x=>op(run(x,{size:20})))]);}
+  {const fv=favReport();if(fv.length)secs.push([favTitle(),fv.map(([l,x])=>op([run(l+": ",{bold:true,size:20}),run(x,{size:20})],{bullet:{level:0},spacing:{after:50,line:264}}))]);}
+  {const st=sumText();if(st)secs.push([sumTitle(),paras(st).map(x=>op(run(x,{size:20})))]);}
+  {const bt=behText();if(bt)secs.push(["Behavior Supports",[op(run(bt,{size:20}))]]);}
+  kids.push(new Paragraph({spacing:{after:120},children:[]}));
+  if(secs.length){
+    const cut=secs.length<2?secs.length:Math.ceil(secs.length/2);
+    const colOf=list=>list.reduce((a,[t,ps],i)=>a.concat([oh(t,i===0)],ps),[]);
+    const box=list=>new TableCell({borders:noB,shading:{type:ShadingType.CLEAR,fill:"F8F5FC",color:"auto"},margins:{top:140,bottom:140,left:180,right:180},children:list.length?colOf(list):[new Paragraph({children:[]})]});
+    const gap=()=>new TableCell({borders:noB,children:[new Paragraph({children:[]})]});
+    const L=secs.slice(0,cut),R=secs.slice(cut);
+    kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:R.length?[7500,300,7500]:[15300],borders:{top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none},
+      rows:[new TableRow({children:R.length?[box(L),gap(),box(R)]:[box(L)]})]}));
+  }
+  kids.push(p(run("Primary Areas Worked Upon this Reporting Period",{bold:true,size:22,color:PURPLE}),{spacing:{before:240,after:70},border:{bottom:{style:BorderStyle.SINGLE,size:4,color:"D9CCEB",space:2}}}));
+  kids.push(p(run(objSentence(),{size:20})));
+  {const ca=chosenAreas(),n=ca.length<4?1:3,per=Math.ceil(ca.length/n),cols=[...Array(n)].map((_,i)=>ca.slice(i*per,(i+1)*per));
+    const sb=t=>p(run(t,{size:20}),{bullet:{level:0},spacing:{after:40}});
+    if(n===1)ca.forEach(a=>kids.push(sb(a)));
+    else kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:[5100,5100,5100],borders:{top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none},rows:[new TableRow({children:cols.map(c=>new TableCell({borders:noB,margins:{top:0,bottom:0,left:0,right:120},children:c.length?c.map(sb):[new Paragraph({children:[]})]}))})]}));}
+  let firstArea=true;
   AL.forEach((A,ai)=>{
     if(!A.required&&!areaUsed(A))return;
-    kids.push(p(run(A.title,{bold:true,size:26,color:PURPLE}),{spacing:{before:280,after:100},border:{bottom:{style:BorderStyle.SINGLE,size:8,color:PURPLE,space:4}}}));
+    kids.push(p(run(A.title,{bold:true,size:26,color:PURPLE}),{pageBreakBefore:firstArea,spacing:{before:firstArea?0:280,after:100},border:{bottom:{style:BorderStyle.SINGLE,size:8,color:PURPLE,space:4}}}));firstArea=false;
     const so=statusBullets(A,"own"),sh=statusBullets(A,"help");
     if(so.length||sh.length)kids.push(h("Skill Status/Progress",22));
     const blt=b=>kids.push(p([run(b.lead+": ",{bold:true}),run(b.text)],{bullet:{level:0},spacing:{after:50}}));
