@@ -255,7 +255,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
       </div>
     </div>
   </header>
-  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-sheet">Sheet</button><button type="button" data-jump="s-fav">Enjoyed</button><button type="button" data-jump="s-sum">Summary</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-found">Foundational</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button><button type="button" data-jump="s-rec">Receptive</button><button type="button" data-jump="s-vis">Visual</button><button type="button" data-jump="s-coop">Cooperation</button><button type="button" data-jump="s-pa">Pre-Academic</button><button type="button" data-jump="s-soc">Social</button><button type="button" data-jump="s-play">Play</button></nav>
+  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-sheet">Sheet</button><button type="button" data-jump="s-fav">Enjoyed</button><button type="button" data-jump="s-sum">Summary</button><button type="button" data-jump="s-beh">Behavior</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-found">Foundational</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button><button type="button" data-jump="s-rec">Receptive</button><button type="button" data-jump="s-vis">Visual</button><button type="button" data-jump="s-coop">Cooperation</button><button type="button" data-jump="s-pa">Pre-Academic</button><button type="button" data-jump="s-soc">Social</button><button type="button" data-jump="s-play">Play</button></nav>
 
   <div class="step" data-step="details" data-label="Details">
   <section class="card" id="s-details">
@@ -343,6 +343,18 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
   </section>
   </div>
 
+  <div class="step" data-step="beh" data-label="Behavior">
+  <section class="card" id="s-beh">
+    <h2 class="blue-h">Behavior Supports</h2>
+    <p class="hint">Optional. Leave it empty to leave this part out of the report.</p>
+    <p class="gl">Behavior Supports Used This Term</p><div class="chips" id="beh-s"></div>
+    <p class="gl" style="margin-top:14px">Behaviors Addressed (if any)</p><div class="chips" id="beh-b"></div>
+    <p class="gl" style="margin-top:14px">How it's going (optional)</p>
+    <textarea class="genta plain" id="beh-note" rows="3" maxlength="600" spellcheck="true" aria-label="How it's going"></textarea>
+    <div id="beh-prev" hidden><p class="gl" style="margin:14px 0 6px">What Parents Will Read</p><p class="genintro" id="beh-prevtx" style="margin:0"></p></div>
+  </section>
+  </div>
+
   <div class="step" data-step="obj" data-label="Objectives">
   <section class="card" id="s-obj">
     <h2 class="blue-h">Primary Areas Worked Upon this Reporting Period</h2>
@@ -414,12 +426,13 @@ const $=id=>document.getElementById(id);
 const KEY="cria-manding-targets-v1";
 const has=v=>v!==null&&v!==undefined&&v!=="";
 function blankM(){return{mode:{},len:{},p:{},oth:[{},{},{}],off:{},gx:{},goals:["","",""]};}
-function blank(){return{i:blankM(),v:blankM(),rl:blankM(),vp:blankM(),co:blankM(),pa:blankM(),so:blankM(),fo:blankM(),pl:blankM(),sm:"",sy:"",child:"",age:"",gender:"",days:{},hrs:0,setting:"",ar:{},ps:1,pe:6,ther:"",t2:"",t3:"",sup:"",fav:{f:[],n:[]},m:blankM(),t:blankM()};}
+function blank(){return{i:blankM(),v:blankM(),rl:blankM(),vp:blankM(),co:blankM(),pa:blankM(),so:blankM(),fo:blankM(),pl:blankM(),sm:"",sy:"",child:"",age:"",gender:"",days:{},hrs:0,setting:"",ar:{},ps:1,pe:6,ther:"",t2:"",t3:"",sup:"",fav:{f:[],n:[]},beh:{s:{},b:{},note:""},m:blankM(),t:blankM()};}
 function normalizeForm(F){
   if(!F||typeof F!=="object")F=blank();
   const B=blank();Object.keys(B).forEach(k=>{if(F[k]===undefined)F[k]=B[k];});
   if(!F.m||!F.m.p)F.m=blankM();
   if(!F.t||!F.t.p)F.t=blankM();
+  if(!F.beh||typeof F.beh!=="object")F.beh={s:{},b:{},note:""};F.beh.s=F.beh.s||{};F.beh.b=F.beh.b||{};F.beh.note=F.beh.note||"";
   if(!F.i||!F.i.p)F.i=blankM();
   if(!F.v||!F.v.p)F.v=blankM();
   if(!F.rl||!F.rl.p)F.rl=blankM();
@@ -1234,6 +1247,20 @@ function renderQ1(A){
   $(A.k+"-q1").innerHTML=A.q1groups.map(([g,lab,list,cls])=>'<div><p class="gl">'+esc(lab)+'</p><div class="chips '+cls+'">'+list.map(m=>cbBtn("data-q",A.k+"|"+g+"|"+m[0],!!(X[g]||{})[m[0]],m[1])).join("")+'</div></div>').join("");
   renderSum();
 }
+const BEH_S=[["vis","Visual schedule","a visual schedule"],["ft","First–then board","a first–then board"],["tok","Token board","a token board"],["tim","Timers","timers"],["cho","Choices offered","choices"],["brk","Break card / asking for a break","a break card (so {he} can ask for a break)"],["rem","Reminders before transitions","reminders before transitions"],["sen","Sensory aids","sensory aids"]];
+const BEH_B=[["big","Big feelings (crying, upset)","big feelings (crying, being upset)"],["hit","Hitting or pushing","hitting or pushing"],["thr","Throwing things","throwing things"],["scr","Screaming","screaming"],["run","Running away","running away"],["ref","Refusing tasks","refusing tasks"],["sib","Self-injury (e.g. head-banging)","self-injury"],["tra","Difficulty with transitions","difficulty with transitions"]];
+function behText(){const B=F.beh||{s:{},b:{},note:""},n=firstName()||"the child",out=[];
+  const s=BEH_S.filter(x=>B.s[x[0]]).map(x=>x[2]),b=BEH_B.filter(x=>B.b[x[0]]).map(x=>x[2]);
+  if(s.length)out.push("This term, we used "+joinList(s)+" to support "+n+".");
+  if(b.length)out.push((s.length?"We also worked on ":"This term, we worked on ")+joinList(b)+".");
+  const note=(B.note||"").trim();if(note)out.push(/[.!?]$/.test(note)?note:note+".");
+  return pro(out.join(" "));}
+function renderBeh(){if(!$("beh-s"))return;const B=F.beh;
+  $("beh-s").innerHTML=BEH_S.map(x=>cbBtn("data-bh","s|"+x[0],!!B.s[x[0]],x[1])).join("");
+  $("beh-b").innerHTML=BEH_B.map(x=>cbBtn("data-bh","b|"+x[0],!!B.b[x[0]],x[1])).join("");
+  if(document.activeElement!==$("beh-note"))$("beh-note").value=B.note||"";
+  $("beh-note").placeholder="e.g. "+(firstName()||"Aarav")+" now moves between activities with a 2-minute warning.";
+  const t=behText();$("beh-prev").hidden=!t;$("beh-prevtx").textContent=t;}
 const SUM_K=["m","t","rl","v"];
 function sumTitle(){return "Where "+(firstName()||"the Child")+" Is Now";}
 function sumAuto(){const n=firstName()||"The child",HE=F.gender==="Boy"?"He":F.gender==="Girl"?"She":n;const out=[];
@@ -2129,7 +2156,7 @@ document.addEventListener("click",e=>{
   const d=t.dataset;
   if(d.ar!==undefined){F.ar[d.ar]=!F.ar[d.ar];save();renderAreas();refocus('[data-ar="'+d.ar+'"]');$("status").textContent="";return;}
   if(d.day){F.days[d.day]=!F.days[d.day];save();syncSet();refocus('[data-day="'+d.day+'"]');$("status").textContent="";return;}
-  if(d.gen){F.gender=d.gen;save();syncSet();renderCare();renderSum();$("status").textContent="";return;}
+  if(d.gen){F.gender=d.gen;save();syncSet();renderCare();renderSum();renderBeh();$("status").textContent="";return;}
   if(d.set){F.setting=d.set;save();syncSet();$("status").textContent="";return;}
   if(d.q){const[k,g,v]=d.q.split("|"),X=F[k];X[g]=X[g]||{};X[g][v]=!X[g][v];save();renderQ1(AR[k]);refocus('[data-q="'+d.q+'"]');$("status").textContent="";return;}
 
@@ -2149,6 +2176,7 @@ document.addEventListener("click",e=>{
   if(d.padd){pasteApply(AR[d.padd]);return;}
   if(d.punfix){const[k,idx]=d.punfix.split("|"),A=AR[k],r=A._rows&&A._rows[+idx];if(r&&A.pfix)delete A.pfix[r.line];renderPastePrev(A);if(A._fromAll)renderAllPaste();return;}
   if(d.pclr){const A=AR[d.pclr];$(A.k+"-pastein").value="";A.pasted=false;A.pfix={};renderPastePrev(A);$(A.k+"-pastemsg").textContent="";return;}
+  if(d.bh){const[g,v]=d.bh.split("|");F.beh[g][v]=!F.beh[g][v];save();renderBeh();refocus('[data-bh="'+d.bh+'"]');return;}
   if(t.id==="sum-reset"){delete F.sumEdit;save();$("sum-ta").value=sumAuto();renderSum();return;}
   if(d.greset){const A=AR[d.greset];delete D(A).genEdit;save();$(A.k+"-genta").value=genNote(A);renderNote(A);return;}
   if(d.gx){const[k,id]=d.gx.split("|"),X=F[k];X.gx=X.gx||{};X.gx[id]=!X.gx[id];save();refocus('[data-gx="'+d.gx+'"]');return;}
@@ -2157,8 +2185,9 @@ document.addEventListener("click",e=>{
 
 document.addEventListener("input",e=>{
   const t=e.target,d=t.dataset;
+  if(t.id==="beh-note"){F.beh.note=t.value;save();renderBeh();return;}
   if(t.id==="sum-ta"){if(t.value.trim()===sumAuto().trim())delete F.sumEdit;else F.sumEdit=t.value;save();$("sum-reset").hidden=typeof F.sumEdit!=="string";return;}
-  if(t.id==="f-child"){F.child=t.value;save();renderObj();AL.forEach(renderQ1);renderCare();renderFavPrev();return;}
+  if(t.id==="f-child"){F.child=t.value;save();renderObj();AL.forEach(renderQ1);renderCare();renderBeh();renderFavPrev();return;}
   if(t.id==="care-moment"){C().moment=t.value;save();return;}
   if(d.favn){const[k,i]=d.favn.split("|"),x=FV()[k][+i];if(x){x.n=t.value;save();}return;}
   if(d.favs){const[k,i]=d.favs.split("|"),x=FV()[k][+i];if(x){x[k==="f"?"t":"r"]=t.value;save();}return;}
@@ -2189,7 +2218,7 @@ let armed=false;
 function disarm(){if(armed){armed=false;$("clearAll").textContent="Clear form";$("clearAll").classList.remove("warn");}}
 $("clearAll").addEventListener("click",()=>{
   if(!armed){armed=true;$("clearAll").textContent="Tap again to clear";$("clearAll").classList.add("warn");return;}
-  disarm();F=blank();save();syncFields();renderAllAreas();renderCare();renderFav();$("status").textContent="";window.scrollTo({top:0});
+  disarm();F=blank();save();syncFields();renderAllAreas();renderCare();renderFav();renderBeh();$("status").textContent="";window.scrollTo({top:0});
 });
 
 function done(ok,m){const s=$("status");s.textContent=m;s.className="status "+(ok?"ok":"bad");}
@@ -2259,7 +2288,7 @@ $("loadFile").addEventListener("change",async e=>{
   if(!data||typeof data!=="object"||!("child" in data||"m" in data)){done(false,"That file isn't a saved CRIA report.");return;}
   const hasWork=F.child.trim()||AL.some(A=>skillCount(A)>0);
   if(hasWork&&!confirm("Replace what's in the form now with \u201c"+f.name+"\u201d?"))return;
-  F=normalizeForm(JSON.parse(JSON.stringify(data)));save();syncFields();renderAllAreas();renderCare();renderFav();
+  F=normalizeForm(JSON.parse(JSON.stringify(data)));save();syncFields();renderAllAreas();renderCare();renderFav();renderBeh();
   AL.forEach(A=>{const b=$(A.k+"-pastein");if(b){b.value="";A.pasted=false;A._fromAll=false;renderPastePrev(A);}});$("all-pastein").value="";renderAllPaste();$("all-pastemsg").textContent="";
   if(document.body.classList.contains("stepmode"))showStep(0);else window.scrollTo({top:0});
   done(true,"Loaded "+f.name+". Check the form, then Download Word.");
@@ -2313,6 +2342,7 @@ function buildDocx(){
   if(ct){kids.push(h("Note by Care Team"));ct.split(/\n\s*\n/).map(x=>x.replace(/\s*\n\s*/g," ").trim()).filter(Boolean).forEach(x=>kids.push(p(run(x),{spacing:{after:120}})));}
   {const fv=favReport();if(fv.length){kids.push(h(favTitle()));fv.forEach(([l,x])=>kids.push(p([run(l+": ",{bold:true}),run(x)],{bullet:{level:0},spacing:{after:60}})));}}
   {const st=sumText();if(st){kids.push(h(sumTitle()));st.split(/\n\s*\n/).map(x=>x.replace(/\s*\n\s*/g," ").trim()).filter(Boolean).forEach(x=>kids.push(p(run(x),{spacing:{after:120}})));}}
+  {const bt=behText();if(bt){kids.push(h("Behavior Supports"));kids.push(p(run(bt),{spacing:{after:120}}));}}
   kids.push(h("Primary Areas Worked Upon this Reporting Period"));
   kids.push(p(run(objSentence())));
   {const ca=chosenAreas(),half=Math.ceil(ca.length/2),colA=ca.slice(0,half),colB=ca.slice(half);
@@ -2369,6 +2399,6 @@ function goTo(el){if(!el)return;if(document.body.classList.contains("stepmode"))
   el.scrollIntoView({behavior:"smooth",block:"center"});if(/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(el.tagName))el.focus({preventScroll:true});}
 
 $("areas-root").innerHTML=AL.map(A=>'<div class="step" data-step="'+A.k+'" data-label="'+A.short+'">'+areaHTML(A)+'</div>').join("");
-syncFields();renderAllAreas();renderCare();renderFav();setMode();
+syncFields();renderAllAreas();renderCare();renderFav();renderBeh();setMode();
 </script>
 </body></html>
