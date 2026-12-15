@@ -2375,17 +2375,26 @@ function buildDocx(){
     const sb=t=>p(run(t),{bullet:{level:0},spacing:{after:0,line:360}});
     if(ca.length)kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:cols.map(()=>Math.floor(15300/n)),borders:{top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none},rows:[new TableRow({children:cols.map(c=>new TableCell({borders:noB,margins:{top:0,bottom:0,left:0,right:120},children:c.length?c.map(sb):[new Paragraph({children:[]})]}))})]}));}
   let firstArea=true;
+  const AREA_PLAIN={fo:"paying attention, looking where others look and sharing interest",m:"asking for what {he} wants and needs",t:"naming and describing what {he} sees, hears and feels",i:"copying actions, sounds and words",v:"answering questions and joining in conversation",rl:"understanding and following what others say",vp:"matching, sorting, puzzles and patterns",co:"waiting, taking turns and coping with changes",pa:"pen-and-paper skills like tracing, colouring and worksheets",so:"playing and interacting with other children",pl:"playing with toys in more ways, including pretend play"};
+  const capList=t=>{const parts=t.split(/,(?![^()]*\))\s*|\s+and\s+(?![^()]*\))/).map(x=>x.trim()).filter(Boolean);if(parts.length<=5)return t;return parts.slice(0,5).join(", ")+" and "+(parts.length-5)+" more";};
   AL.forEach((A,ai)=>{
     if(!A.required&&!areaUsed(A))return;
-    kids.push(p(run(A.title,{bold:true,size:28,color:PURPLE}),{pageBreakBefore:firstArea,spacing:{before:firstArea?0:280,after:100},border:{bottom:{style:BorderStyle.SINGLE,size:8,color:PURPLE,space:4}}}));firstArea=false;
+    kids.push(p(run(A.title,{bold:true,size:28,color:PURPLE}),{pageBreakBefore:firstArea,keepNext:true,spacing:{before:firstArea?0:320,after:60},border:{bottom:{style:BorderStyle.SINGLE,size:8,color:PURPLE,space:4}}}));firstArea=false;
+    if(AREA_PLAIN[A.k])kids.push(p(run(A.title.replace(/\s*\(.*$/,"")+": "+pro(AREA_PLAIN[A.k]),{italics:true,color:GREY}),{keepNext:true,spacing:{after:120}}));
     const so=statusBullets(A,"own"),sh=statusBullets(A,"help");
-    if(so.length||sh.length)kids.push(h("Skill Status/Progress",22));
-    const blt=b=>kids.push(p([run(b.lead+": ",{bold:true}),run(b.text)],{bullet:{level:0},spacing:{after:50}}));
-    if(so.length){kids.push(p([run(" Mastered (on own) ",{bold:true,size:22,color:"27500A",shading:{type:ShadingType.CLEAR,fill:"EAF3DE",color:"auto"}}),run("  "+statusIntro("own"))],{spacing:{before:60,after:60}}));so.forEach(blt);}
-    if(sh.length){kids.push(p([run(" With help ",{bold:true,size:22,color:"633806",shading:{type:ShadingType.CLEAR,fill:"FAEEDA",color:"auto"}}),run("  "+statusIntro("help"))],{spacing:{before:120,after:60}}));sh.forEach(blt);}
-    // Future Goals removed from the report: it describes progress only
+    const blt=b=>p([run(b.lead+": ",{bold:true}),run(capList(b.text))],{bullet:{level:0},spacing:{after:50}});
+    const L=[],Rt=[];
+    if(so.length||sh.length){L.push(oh("Skill Status/Progress",true));
+      if(so.length){L.push(p([run(" Mastered (on own) ",{bold:true,size:22,color:"27500A",shading:{type:ShadingType.CLEAR,fill:"EAF3DE",color:"auto"}}),run("  "+statusIntro("own"))],{spacing:{before:40,after:60}}));so.forEach(b=>L.push(blt(b)));}
+      if(sh.length){L.push(p([run(" With help ",{bold:true,size:22,color:"633806",shading:{type:ShadingType.CLEAR,fill:"FAEEDA",color:"auto"}}),run("  "+statusIntro("help"))],{spacing:{before:120,after:60}}));sh.forEach(b=>L.push(blt(b)));}}
     const gn=noteText(A);
-    if(gn){kids.push(p([run("Note to Parents for Generalization: ",{bold:true}),run(GI.replace(/:$/," -"))],{spacing:{before:200,after:60}}));gn.split(/\n+/).map(l=>l.trim()).filter(Boolean).forEach(l=>{const m=l.match(/^[\u2022\-*]\s*(.*)$/);kids.push(m?bullet(m[1]):p(run(l)));});}
+    if(gn){Rt.push(oh("Try these at Home for Generalization of Skills",true));Rt.push(p(run(GI),{spacing:{after:60}}));
+      gn.split(/\n+/).map(l=>l.trim()).filter(Boolean).forEach(l=>{const m=l.match(/^[\u2022\-*]\s*(.*)$/);Rt.push(m?p(run(m[1]),{bullet:{level:0},spacing:{after:50}}):p(run(l)));});}
+    if(!L.length&&!Rt.length)return;
+    const abox=c=>new TableCell({borders:noB,shading:{type:ShadingType.CLEAR,fill:"F8F5FC",color:"auto"},margins:{top:110,bottom:110,left:170,right:170},children:c});
+    const both=L.length&&Rt.length;
+    kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:both?[7500,300,7500]:[15300],borders:{top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none},
+      rows:[new TableRow({cantSplit:true,children:both?[abox(L),new TableCell({borders:noB,children:[new Paragraph({children:[]})]}),abox(Rt)]:[abox(L.length?L:Rt)]})]}));
   });
   const doc=new Document({
     styles:{default:{document:{run:{font:"Times New Roman",size:22}}}},
