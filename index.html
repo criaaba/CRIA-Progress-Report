@@ -255,7 +255,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
       </div>
     </div>
   </header>
-  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-sheet">Sheet</button><button type="button" data-jump="s-fav">Enjoyed</button><button type="button" data-jump="s-sum">Summary</button><button type="button" data-jump="s-beh">Behavior</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-found">Foundational</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button><button type="button" data-jump="s-rec">Receptive</button><button type="button" data-jump="s-vis">Visual</button><button type="button" data-jump="s-coop">Cooperation</button><button type="button" data-jump="s-pa">Pre-Academic</button><button type="button" data-jump="s-soc">Social</button><button type="button" data-jump="s-play">Play</button></nav>
+  <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-care">Care Note</button><button type="button" data-jump="s-fav">Enjoyed</button><button type="button" data-jump="s-sum">At Present</button><button type="button" data-jump="s-beh">Behavior</button><button type="button" data-jump="s-sheet">Sheet</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-found">Foundational</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button><button type="button" data-jump="s-rec">Receptive</button><button type="button" data-jump="s-vis">Visual</button><button type="button" data-jump="s-coop">Cooperation</button><button type="button" data-jump="s-pa">Pre-Academic</button><button type="button" data-jump="s-soc">Social</button><button type="button" data-jump="s-play">Play</button></nav>
 
   <div class="step" data-step="details" data-label="Details">
   <section class="card" id="s-details">
@@ -283,8 +283,12 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
         <p class="sublab" style="margin:10px 0 6px">Hours per Day</p>
         <select id="f-hrs" aria-label="Hours per day" style="max-width:220px"><option value="0">Choose hours</option><option value="1">1 hour</option><option value="1.5">1.5 hours</option><option value="2">2 hours</option><option value="2.5">2.5 hours</option><option value="3">3 hours</option></select></div>
     </div>
-      <div class="subsec" id="s-care">
-    <h3 class="subh">Note by Care Team</h3>
+  </section>
+  </div>
+
+  <div class="step" data-step="care" data-label="Care Note">
+  <section class="card" id="s-care">
+    <h2 class="blue-h">Note by Care Team</h2>
     <p class="gl">A Notable Moment</p>
     <p class="hint">Write it in your own words, in short simple sentences. Capitals, spacing and full stops are fixed for you below. Misspelt words are underlined in red.</p>
     <textarea class="genta plain" id="care-moment" rows="5" maxlength="1200" spellcheck="true" placeholder="e.g. in ek do ek do game partner was not there. he went and found a friend by himself and played the full game"></textarea>
@@ -293,20 +297,6 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
       <textarea class="genta" id="care-ta" rows="6" maxlength="2000" aria-label="Note by care team" spellcheck="true"></textarea>
       <p class="genintro" id="care-end" style="margin-top:8px"></p>
       <p class="hint genhint" id="care-hint"></p>
-    </div>
-    </div>
-  </section>
-  </div>
-
-  <div class="step" data-step="sheet" data-label="Maintenance Sheet">
-  <section class="card" id="s-sheet">
-    <h2 class="blue-h">Maintenance Sheet</h2>
-    <div class="paste allpaste" id="s-allpaste">
-            <p class="hint">In Google Sheets (on a computer), open the <b>Maintenance</b> tab, select everything (Ctrl+A, or ⌘A on a Mac), copy, and paste it below. Only rows mastered in this report’s period (set in <b>Details</b>) are used. Each row goes to its own section and the areas are ticked for you. Rows that need a decision are listed below the box: choose where each one goes, then tap <b>Add to report</b>.</p>
-      <textarea class="genta plain" id="all-pastein" rows="4" placeholder="Paste the whole Maintenance tab here"></textarea>
-      <div id="all-pasteprev"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" id="all-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" id="all-pasteclr">Clear box</button></div>
-      <p class="hint" id="all-pastemsg" style="color:var(--ok)"></p>
     </div>
   </section>
   </div>
@@ -328,9 +318,9 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
   </section>
   </div>
 
-  <div class="step" data-step="sum" data-label="Summary">
+  <div class="step" data-step="sum" data-label="At Present">
   <section class="card" id="s-sum">
-    <h2 class="blue-h" id="sum-h">Where the Child Is Now</h2>
+    <h2 class="blue-h" id="sum-h">Where the Child Is at Present</h2>
     <p class="hint">A short overview for parents. Tick what fits, and the paragraph below is written for you. Leave a group empty to leave it out (Requesting is needed).</p>
     <div style="display:flex;flex-direction:column;gap:18px">
       <div><h3 id="m-q1h" class="sumq"></h3><div id="m-q1" style="display:flex;flex-direction:column;gap:12px"></div></div>
@@ -352,6 +342,19 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
     <p class="gl" style="margin-top:14px">How it's going (optional)</p>
     <textarea class="genta plain" id="beh-note" rows="3" maxlength="600" spellcheck="true" aria-label="How it's going"></textarea>
     <div id="beh-prev" hidden><p class="gl" style="margin:14px 0 6px">What Parents Will Read</p><p class="genintro" id="beh-prevtx" style="margin:0"></p></div>
+  </section>
+  </div>
+
+  <div class="step" data-step="sheet" data-label="Maintenance Sheet">
+  <section class="card" id="s-sheet">
+    <h2 class="blue-h">Maintenance Sheet</h2>
+    <div class="paste allpaste" id="s-allpaste">
+            <p class="hint">In Google Sheets (on a computer), open the <b>Maintenance</b> tab, select everything (Ctrl+A, or ⌘A on a Mac), copy, and paste it below. Only rows mastered in this report’s period (set in <b>Details</b>) are used. Each row goes to its own section and the areas are ticked for you. Rows that need a decision are listed below the box: choose where each one goes, then tap <b>Add to report</b>.</p>
+      <textarea class="genta plain" id="all-pastein" rows="4" placeholder="Paste the whole Maintenance tab here"></textarea>
+      <div id="all-pasteprev"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" id="all-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" id="all-pasteclr">Clear box</button></div>
+      <p class="hint" id="all-pastemsg" style="color:var(--ok)"></p>
+    </div>
   </section>
   </div>
 
@@ -1262,7 +1265,7 @@ function renderBeh(){if(!$("beh-s"))return;const B=F.beh;
   $("beh-note").placeholder="e.g. "+(firstName()||"Aarav")+" now moves between activities with a 2-minute warning.";
   const t=behText();$("beh-prev").hidden=!t;$("beh-prevtx").textContent=t;}
 const SUM_K=["m","t","rl","v"];
-function sumTitle(){return "Where "+(firstName()||"the Child")+" Is Now";}
+function sumTitle(){return "Where "+(firstName()||"the Child")+" Is at Present";}
 function sumAuto(){const n=firstName()||"The child",HE=F.gender==="Boy"?"He":F.gender==="Girl"?"She":n;const out=[];
   SUM_K.forEach(k=>{let x=AR[k].q1s();if(!x)return;
     if(!out.length)x=x.replace(/^\{He\} /,n+" currently ").replace(/^.* currently currently /,n+" currently ");
