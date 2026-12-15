@@ -131,6 +131,8 @@ select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 body.stepmode .step{display:none}
 body.stepmode .step.cur{display:flex}
 body.stepmode .stepnav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+body.stepmode .stepnav button{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stepinfo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.stepmode .stepinfo{display:block;font-size:12px;color:var(--muted);text-align:center}
 body.stepmode .dlrow{display:none}
 body.stepmode .jump button.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
@@ -257,7 +259,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
   </header>
   <nav class="jump" aria-label="Jump to section"><button type="button" data-jump="s-details">Details</button><button type="button" data-jump="s-care">Care Note</button><button type="button" data-jump="s-fav">Enjoyed</button><button type="button" data-jump="s-sum">At Present</button><button type="button" data-jump="s-beh">Behavior</button><button type="button" data-jump="s-sheet">Sheet</button><button type="button" data-jump="s-obj">Objectives</button><button type="button" data-jump="s-found">Foundational</button><button type="button" data-jump="s-mand">Manding</button><button type="button" data-jump="s-tact">Tacting</button><button type="button" data-jump="s-imit">Imitation</button><button type="button" data-jump="s-iv">Intraverbal</button><button type="button" data-jump="s-rec">Receptive</button><button type="button" data-jump="s-vis">Visual</button><button type="button" data-jump="s-coop">Cooperation</button><button type="button" data-jump="s-pa">Pre-Academic</button><button type="button" data-jump="s-soc">Social</button><button type="button" data-jump="s-play">Play</button></nav>
 
-  <div class="step" data-step="details" data-label="Details">
+  <div class="step" data-step="details" data-label="General Details">
   <section class="card" id="s-details">
     <div class="row2"><h2 class="blue-h">General Details</h2><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" id="saveJson">Save data (.json)</button><button type="button" class="newbtn" id="loadJson">Load from JSON</button><button type="button" class="newbtn" id="clearAll">Clear form</button></span></div>
     <input type="file" id="loadFile" accept=".json,application/json" hidden>
@@ -286,7 +288,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
   </section>
   </div>
 
-  <div class="step" data-step="care" data-label="Care Note">
+  <div class="step" data-step="care" data-label="Note by Care Team">
   <section class="card" id="s-care">
     <h2 class="blue-h">Note by Care Team</h2>
     <p class="gl">A Notable Moment</p>
@@ -333,7 +335,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
   </section>
   </div>
 
-  <div class="step" data-step="beh" data-label="Behavior">
+  <div class="step" data-step="beh" data-label="Behavior Supports">
   <section class="card" id="s-beh">
     <h2 class="blue-h">Behavior Supports</h2>
     <p class="hint">Optional. Leave it empty to leave this part out of the report.</p>
@@ -358,7 +360,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
   </section>
   </div>
 
-  <div class="step" data-step="obj" data-label="Objectives">
+  <div class="step" data-step="obj" data-label="Primary Areas Worked Upon this Reporting Period">
   <section class="card" id="s-obj">
     <h2 class="blue-h">Primary Areas Worked Upon this Reporting Period</h2>
     <p id="objText" style="margin:0;font-size:14px"></p>
@@ -2193,7 +2195,7 @@ document.addEventListener("input",e=>{
   if(t.id==="beh-so"||t.id==="beh-bo"){F.beh[t.id==="beh-so"?"so":"bo"]=t.value;save();renderBeh();return;}
   if(t.id==="beh-note"){F.beh.note=t.value;save();renderBeh();return;}
   if(t.id==="sum-ta"){if(t.value.trim()===sumAuto().trim())delete F.sumEdit;else F.sumEdit=t.value;save();$("sum-reset").hidden=typeof F.sumEdit!=="string";return;}
-  if(t.id==="f-child"){F.child=t.value;save();renderObj();AL.forEach(renderQ1);renderCare();renderBeh();renderFavPrev();return;}
+  if(t.id==="f-child"){F.child=t.value;save();renderObj();AL.forEach(renderQ1);renderCare();renderBeh();syncLabels();renderFavPrev();return;}
   if(t.id==="care-moment"){C().moment=t.value;save();return;}
   if(d.favn){const[k,i]=d.favn.split("|"),x=FV()[k][+i];if(x){x.n=t.value;save();}return;}
   if(d.favs){const[k,i]=d.favs.split("|"),x=FV()[k][+i];if(x){x[k==="f"?"t":"r"]=t.value;save();}return;}
@@ -2386,12 +2388,16 @@ document.querySelector(".jump").addEventListener("click",e=>{const b=e.target.cl
 const MQ=window.matchMedia("(max-width:700px)");let stepI=0;
 try{stepI=+(localStorage.getItem(KEY+"-step")||0)||0;}catch(e){}
 function steps(){return [...document.querySelectorAll(".step")];}
+function stepLabel(el){const k=el.dataset.step;return k==="fav"?favTitle():k==="sum"?sumTitle():el.dataset.label;}
+function syncLabels(){document.querySelectorAll(".jump [data-jump]").forEach(b=>{const el=$(b.dataset.jump),st=el&&el.closest(".step");if(st)b.textContent=stepLabel(st);});
+  const st=steps();if(!st.length||!$("stepinfo"))return;const i=Math.max(0,Math.min(stepI,st.length-1));
+  $("stepinfo").textContent="Step "+(i+1)+" of "+st.length+" · "+stepLabel(st[i]);
+  $("stepNext").textContent=i===st.length-1?"Download Word":"Next: "+stepLabel(st[i+1]);}
 function showStep(i,scroll){
   const st=steps();if(!st.length)return;stepI=Math.max(0,Math.min(i,st.length-1));
   st.forEach((e,k)=>e.classList.toggle("cur",k===stepI));
-  $("stepinfo").textContent="Step "+(stepI+1)+" of "+st.length+" · "+st[stepI].dataset.label;
+  syncLabels();
   $("stepBack").disabled=stepI===0;
-  $("stepNext").textContent=stepI===st.length-1?"Download Word":"Next: "+st[stepI+1].dataset.label;
   document.querySelectorAll(".jump [data-jump]").forEach(b=>{const el=$(b.dataset.jump);b.classList.toggle("on",!!el&&el.closest(".step")===st[stepI]);});
   const on=document.querySelector(".jump button.on");if(on){const j=on.parentNode;j.scrollLeft=on.offsetLeft-j.clientWidth/2+on.clientWidth/2;}
   if(scroll!==false)window.scrollTo({top:0});
@@ -2404,7 +2410,7 @@ $("stepNext").addEventListener("click",()=>{if(stepI===steps().length-1)$("dlw")
 function goTo(el){if(!el)return;if(document.body.classList.contains("stepmode")){const i=steps().indexOf(el.closest(".step"));if(i>=0&&i!==stepI)showStep(i,false);}
   el.scrollIntoView({behavior:"smooth",block:"center"});if(/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(el.tagName))el.focus({preventScroll:true});}
 
-$("areas-root").innerHTML=AL.map(A=>'<div class="step" data-step="'+A.k+'" data-label="'+A.short+'">'+areaHTML(A)+'</div>').join("");
-syncFields();renderAllAreas();renderCare();renderFav();renderBeh();setMode();
+$("areas-root").innerHTML=AL.map(A=>'<div class="step" data-step="'+A.k+'" data-label="'+esc(A.title)+'">'+areaHTML(A)+'</div>').join("");
+syncFields();renderAllAreas();renderCare();renderFav();renderBeh();setMode();syncLabels();
 </script>
 </body></html>
