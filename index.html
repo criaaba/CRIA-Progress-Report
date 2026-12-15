@@ -337,8 +337,8 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
   <section class="card" id="s-beh">
     <h2 class="blue-h">Behavior Supports</h2>
     <p class="hint">Optional. Leave it empty to leave this part out of the report.</p>
-    <p class="gl">Behavior Supports Used This Term</p><div class="chips" id="beh-s"></div>
-    <p class="gl" style="margin-top:14px">Behaviors Addressed (if any)</p><div class="chips" id="beh-b"></div>
+    <p class="gl">Behavior Supports Used This Term</p><div class="chips" id="beh-s"></div><input id="beh-so" maxlength="120" hidden style="margin-top:8px" placeholder="Type the other support(s), e.g. a weighted vest, social stories (separate with commas)" aria-label="Other behavior supports">
+    <p class="gl" style="margin-top:14px">Behaviors Addressed (if any)</p><div class="chips" id="beh-b"></div><input id="beh-bo" maxlength="120" hidden style="margin-top:8px" placeholder="Type the other behavior(s), e.g. biting, spitting (separate with commas)" aria-label="Other behaviors addressed">
     <p class="gl" style="margin-top:14px">How it's going (optional)</p>
     <textarea class="genta plain" id="beh-note" rows="3" maxlength="600" spellcheck="true" aria-label="How it's going"></textarea>
     <div id="beh-prev" hidden><p class="gl" style="margin:14px 0 6px">What Parents Will Read</p><p class="genintro" id="beh-prevtx" style="margin:0"></p></div>
@@ -435,7 +435,7 @@ function normalizeForm(F){
   const B=blank();Object.keys(B).forEach(k=>{if(F[k]===undefined)F[k]=B[k];});
   if(!F.m||!F.m.p)F.m=blankM();
   if(!F.t||!F.t.p)F.t=blankM();
-  if(!F.beh||typeof F.beh!=="object")F.beh={s:{},b:{},note:""};F.beh.s=F.beh.s||{};F.beh.b=F.beh.b||{};F.beh.note=F.beh.note||"";
+  if(!F.beh||typeof F.beh!=="object")F.beh={s:{},b:{},note:""};F.beh.s=F.beh.s||{};F.beh.so=F.beh.so||"";F.beh.bo=F.beh.bo||"";F.beh.b=F.beh.b||{};F.beh.note=F.beh.note||"";
   if(!F.i||!F.i.p)F.i=blankM();
   if(!F.v||!F.v.p)F.v=blankM();
   if(!F.rl||!F.rl.p)F.rl=blankM();
@@ -1253,14 +1253,16 @@ function renderQ1(A){
 const BEH_S=[["vis","Visual schedule","a visual schedule"],["ft","First–then board","a first–then board"],["tok","Token board","a token board"],["tim","Timers","timers"],["cho","Choices offered","choices"],["brk","Break card / asking for a break","a break card (so {he} can ask for a break)"],["rem","Reminders before transitions","reminders before transitions"],["sen","Sensory aids","sensory aids"]];
 const BEH_B=[["big","Big feelings (crying, upset)","big feelings (crying, being upset)"],["hit","Hitting or pushing","hitting or pushing"],["thr","Throwing things","throwing things"],["scr","Screaming","screaming"],["run","Running away","running away"],["ref","Refusing tasks","refusing tasks"],["sib","Self-injury (e.g. head-banging)","self-injury"],["tra","Difficulty with transitions","difficulty with transitions"]];
 function behText(){const B=F.beh||{s:{},b:{},note:""},n=firstName()||"the child",out=[];
-  const s=BEH_S.filter(x=>B.s[x[0]]).map(x=>x[2]),b=BEH_B.filter(x=>B.b[x[0]]).map(x=>x[2]);
+  const oth=(on,t)=>on&&(t||"").trim()?(t||"").trim().split(/\s*[,;]\s*/).filter(Boolean).map(x=>x.replace(/[.]+$/,"")):[];
+  const s=BEH_S.filter(x=>B.s[x[0]]).map(x=>x[2]).concat(oth(B.s.oth,B.so)),b=BEH_B.filter(x=>B.b[x[0]]).map(x=>x[2]).concat(oth(B.b.oth,B.bo));
   if(s.length)out.push("This term, we used "+joinList(s)+" to support "+n+".");
   if(b.length)out.push((s.length?"We also worked on ":"This term, we worked on ")+joinList(b)+".");
   const note=(B.note||"").trim();if(note)out.push(/[.!?]$/.test(note)?note:note+".");
   return pro(out.join(" "));}
 function renderBeh(){if(!$("beh-s"))return;const B=F.beh;
-  $("beh-s").innerHTML=BEH_S.map(x=>cbBtn("data-bh","s|"+x[0],!!B.s[x[0]],x[1])).join("");
-  $("beh-b").innerHTML=BEH_B.map(x=>cbBtn("data-bh","b|"+x[0],!!B.b[x[0]],x[1])).join("");
+  $("beh-s").innerHTML=BEH_S.map(x=>cbBtn("data-bh","s|"+x[0],!!B.s[x[0]],x[1])).join("")+cbBtn("data-bh","s|oth",!!B.s.oth,"Other");
+  $("beh-b").innerHTML=BEH_B.map(x=>cbBtn("data-bh","b|"+x[0],!!B.b[x[0]],x[1])).join("")+cbBtn("data-bh","b|oth",!!B.b.oth,"Other");
+  [["s","beh-so"],["b","beh-bo"]].forEach(([g,id])=>{const el=$(id);el.hidden=!B[g].oth;if(document.activeElement!==el)el.value=B[g==="s"?"so":"bo"]||"";});
   if(document.activeElement!==$("beh-note"))$("beh-note").value=B.note||"";
   $("beh-note").placeholder="e.g. "+(firstName()||"Aarav")+" now moves between activities with a 2-minute warning.";
   const t=behText();$("beh-prev").hidden=!t;$("beh-prevtx").textContent=t;}
@@ -2179,7 +2181,7 @@ document.addEventListener("click",e=>{
   if(d.padd){pasteApply(AR[d.padd]);return;}
   if(d.punfix){const[k,idx]=d.punfix.split("|"),A=AR[k],r=A._rows&&A._rows[+idx];if(r&&A.pfix)delete A.pfix[r.line];renderPastePrev(A);if(A._fromAll)renderAllPaste();return;}
   if(d.pclr){const A=AR[d.pclr];$(A.k+"-pastein").value="";A.pasted=false;A.pfix={};renderPastePrev(A);$(A.k+"-pastemsg").textContent="";return;}
-  if(d.bh){const[g,v]=d.bh.split("|");F.beh[g][v]=!F.beh[g][v];save();renderBeh();refocus('[data-bh="'+d.bh+'"]');return;}
+  if(d.bh){const[g,v]=d.bh.split("|");F.beh[g][v]=!F.beh[g][v];save();renderBeh();if(v==="oth"&&F.beh[g][v])$(g==="s"?"beh-so":"beh-bo").focus();else refocus('[data-bh="'+d.bh+'"]');return;}
   if(t.id==="sum-reset"){delete F.sumEdit;save();$("sum-ta").value=sumAuto();renderSum();return;}
   if(d.greset){const A=AR[d.greset];delete D(A).genEdit;save();$(A.k+"-genta").value=genNote(A);renderNote(A);return;}
   if(d.gx){const[k,id]=d.gx.split("|"),X=F[k];X.gx=X.gx||{};X.gx[id]=!X.gx[id];save();refocus('[data-gx="'+d.gx+'"]');return;}
@@ -2188,6 +2190,7 @@ document.addEventListener("click",e=>{
 
 document.addEventListener("input",e=>{
   const t=e.target,d=t.dataset;
+  if(t.id==="beh-so"||t.id==="beh-bo"){F.beh[t.id==="beh-so"?"so":"bo"]=t.value;save();renderBeh();return;}
   if(t.id==="beh-note"){F.beh.note=t.value;save();renderBeh();return;}
   if(t.id==="sum-ta"){if(t.value.trim()===sumAuto().trim())delete F.sumEdit;else F.sumEdit=t.value;save();$("sum-reset").hidden=typeof F.sumEdit!=="string";return;}
   if(t.id==="f-child"){F.child=t.value;save();renderObj();AL.forEach(renderQ1);renderCare();renderBeh();renderFavPrev();return;}
