@@ -324,8 +324,8 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
     <p class="hint">A short overview for parents. Tick what fits, and the paragraph below is written for you. Leave a group empty to leave it out (Requesting is needed).</p>
     <div style="display:flex;flex-direction:column;gap:18px">
       <div><h3 id="m-q1h" class="sumq"></h3><div id="m-q1" style="display:flex;flex-direction:column;gap:12px"></div></div>
-      <div><h3 id="t-q1h" class="sumq"></h3><div id="t-q1" style="display:flex;flex-direction:column;gap:12px"></div></div>
       <div><h3 id="rl-q1h" class="sumq"></h3><div id="rl-q1" style="display:flex;flex-direction:column;gap:12px"></div></div>
+      <div><h3 id="t-q1h" class="sumq"></h3><div id="t-q1" style="display:flex;flex-direction:column;gap:12px"></div></div>
       <div><h3 id="v-q1h" class="sumq"></h3><div id="v-q1" style="display:flex;flex-direction:column;gap:12px"></div></div>
     </div>
     <div id="sum-prev" hidden><div class="row2" style="margin:14px 0 6px"><p class="gl" style="margin:0">What Parents Will Read</p><button type="button" class="newbtn" id="sum-reset" hidden>Use suggested text</button></div>
@@ -605,8 +605,8 @@ function favPasteApply(){const v=FV(),rows=favRows().filter(r=>r.kind);let n=0;
   save();renderFav();renderFavPaste(true);$("fav-pastemsg").textContent=n?n+" added. Check the lists below.":"Nothing new to add: everything is already in the lists.";}
 // ===== end favourites =====
 // ===== Skill areas (Manding, Tacting): shared engine =====
-const RUND=[["one","Follows 1-step instructions","1-step"],["two","Follows 2-step instructions","2-step"],["multi","Follows multi-step instructions","multi-step"]];
-const VANS=[["w12","Answers in 1–2 words","1–2 words"],["phr","Answers in short phrases","short phrases"],["full","Answers in full sentences","full sentences"],["chat","Has back-and-forth chats",""]];
+const RUND=[["one","1-step instructions","1-step"],["two","2-step instructions","2-step"],["multi","Multi-step instructions","multi-step"]];
+const VANS=[["w12","1–2 words","1–2 words"],["phr","Short phrases","short phrases"],["full","Full sentences","full sentences"],["chat","Back-and-forth chats",""]];
 const TLEN=[["one","Single words","single words"],["two","2-word phrases","2-word phrases"],["three","3–4 word sentences","3–4 word sentences"],["long","Longer sentences","longer sentences"]];
 const WL=" while labelling";
 // [id, label, hint, subs, phrase builder]
@@ -1156,15 +1156,15 @@ const PLGEN={
 };
 const AR={
   m:{k:"m",sec:"s-mand",paste:"mands",behav:["calm","eye","spont"],title:"Manding (Requesting)",short:"Manding",required:true,prog:PROG,groups:PGROUPS,chip:CHIP,gen:GEN,mergeQ:true,
-     q1:n=>"How does "+n+" currently request items/activities/actions etc.?",
-     q1groups:[["mode","Mode",MODE2,"row4"],["len","Currently Requests Using",LEN,""]],
+     q1:n=>"Currently requests items/activities/actions etc. using:",
+     q1groups:[["mode","Mode",MODE2,"row4"],["len","Length",LEN,""]],
      howHead:n=>"How "+n+" requests now",
      q1s(){const X=F.m,md=MODE2.filter(m=>(X.mode||{})[m[0]]).map(m=>m[2]),ln=LEN.filter(l=>(X.len||{})[l[0]]).map(l=>l[2]);if(!md.length&&!ln.length)return "";return (firstName()||"The child")+" currently requests"+(md.length?" using "+joinList(md):"")+(ln.length?(md.length?", mostly in ":" mostly in ")+joinList(ln):"")+".";},
      titlePrefix:id=>/^q_/.test(id)?"Question word: ":"",
      noteWhen:"meals, play and outings",
      noteEnd:"when {he} asks on {his} own, respond quickly and praise {him}. Let {him} practise with family, friends and new people too."},
   t:{k:"t",sec:"s-tact",paste:"labels",behav:[],title:"Tacting (Labelling)",short:"Tacting",required:false,prog:TPROG,groups:TGROUPS,chip:TCHIP,gen:TGEN,mergeQ:false,
-     q1:n=>"How does "+n+" currently label things?",
+     q1:n=>"Labels things using:",
      q1groups:[["len","Currently Labels Using",TLEN,"row4"]],
      howHead:n=>"How "+n+" labels now",
      q1s(){const ln=TLEN.filter(l=>(F.t.len||{})[l[0]]).map(l=>l[2]);return ln.length?"{He} labels things mostly in "+joinList(ln)+".":"";},
@@ -1177,7 +1177,7 @@ const AR={
      noteWhen:"play, songs and daily routines",
      noteEnd:"when {he} copies you on {his} own, smile, cheer and copy {him} back. Let {him} practise with family, friends and new people too."},
   rl:{k:"rl",sec:"s-rec",paste:"receptive targets",behav:[],title:"Receptive (Listening & Understanding)",short:"Receptive",required:false,prog:RPROG,groups:RGROUPS,chip:RCHIP,gen:RGEN,mergeQ:false,
-     q1:n=>"How does "+n+" currently follow instructions?",
+     q1:n=>"Follows:",
      q1groups:[["und","Understanding",RUND,""]],
      howHead:n=>"Understanding",
      q1s(){const a=RUND.filter(l=>(F.rl.und||{})[l[0]]).map(l=>l[2]);return a.length?"{He} follows "+joinList(a)+" instructions.":"";},
@@ -1215,7 +1215,7 @@ const AR={
      noteWhen:"play dates, family time and outings",
      noteEnd:"when {he} plays or talks with other children on {his} own, praise {him} warmly so {he} enjoys being with others."},
   v:{k:"v",sec:"s-iv",paste:"intraverbal targets",behav:[],title:"Intraverbal (Answering & Conversation)",short:"Intraverbal",required:false,prog:VPROG,groups:VGROUPS,chip:VCHIP,gen:VGEN,mergeQ:false,
-     q1:n=>"How does "+n+" currently answer questions?",
+     q1:n=>"Currently answers questions using:",
      q1groups:[["ans","Answering",VANS,""]],
      howHead:n=>"Answering",
      q1s(){const X=F.v.ans||{},a=VANS.filter(l=>l[2]&&X[l[0]]).map(l=>l[2]),parts=[];if(a.length)parts.push("answers questions in "+a.join(a.length>2?", ":" or ").replace(/, ([^,]*)$/," or $1"));if(X.chat)parts.push("has back-and-forth chats");return parts.length?"{He} "+parts.join(" and ")+".":"";},
@@ -1247,7 +1247,7 @@ function renderQ1(A){
   if(!A.q1groups.length||!$(A.k+"-q1h"))return;
   $(A.k+"-q1h").textContent=A.q1(childName());
   const X=D(A);
-  $(A.k+"-q1").innerHTML=A.q1groups.map(([g,lab,list,cls])=>'<div><p class="gl">'+esc(lab)+'</p><div class="chips '+cls+'">'+list.map(m=>cbBtn("data-q",A.k+"|"+g+"|"+m[0],!!(X[g]||{})[m[0]],m[1])).join("")+'</div></div>').join("");
+  $(A.k+"-q1").innerHTML=A.q1groups.map(([g,lab,list,cls])=>'<div>'+(A.q1groups.length>1?'<p class="gl">'+esc(lab)+'</p>':'')+'<div class="chips '+cls+'">'+list.map(m=>cbBtn("data-q",A.k+"|"+g+"|"+m[0],!!(X[g]||{})[m[0]],m[1])).join("")+'</div></div>').join("");
   renderSum();
 }
 const BEH_S=[["vis","Visual schedule","a visual schedule"],["ft","First–then board","a first–then board"],["tok","Token board","a token board"],["tim","Timers","timers"],["cho","Choices offered","choices"],["brk","Break card / asking for a break","a break card (so {he} can ask for a break)"],["rem","Reminders before transitions","reminders before transitions"],["sen","Sensory aids","sensory aids"]];
@@ -1264,7 +1264,7 @@ function renderBeh(){if(!$("beh-s"))return;const B=F.beh;
   if(document.activeElement!==$("beh-note"))$("beh-note").value=B.note||"";
   $("beh-note").placeholder="e.g. "+(firstName()||"Aarav")+" now moves between activities with a 2-minute warning.";
   const t=behText();$("beh-prev").hidden=!t;$("beh-prevtx").textContent=t;}
-const SUM_K=["m","t","rl","v"];
+const SUM_K=["m","rl","t","v"];
 function sumTitle(){return "Where "+(firstName()||"the Child")+" Is at Present";}
 function sumAuto(){const n=firstName()||"The child",HE=F.gender==="Boy"?"He":F.gender==="Girl"?"She":n;const out=[];
   SUM_K.forEach(k=>{let x=AR[k].q1s();if(!x)return;
