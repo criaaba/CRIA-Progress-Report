@@ -263,11 +263,12 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
   <section class="card" id="s-details">
     <div class="row2"><h2 class="blue-h">General Details</h2><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" id="saveJson">Save data (.json)</button><button type="button" class="newbtn" id="loadJson">Load from JSON</button><button type="button" class="newbtn" id="clearAll">Clear form</button></span></div>
     <input type="file" id="loadFile" accept=".json,application/json" hidden>
+    <div class="paste upl" id="upl"><p style="margin:0;font-weight:700;color:var(--blue)">Fastest: upload the Maintenance Sheet</p><p class="hint" style="margin:4px 0 8px">In Google Sheets, choose <b>File → Download → Microsoft Excel (.xlsx)</b>, then pick that file here. It fills the whole report from the sheet: General Details, Note by Care Team, what the child enjoyed, where the child is at present, Behavior Supports and every skill area.</p><div><button type="button" class="newbtn" id="uplBtn">Upload sheet (.xlsx)</button></div><input type="file" id="uplFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden><div id="uplMsg"></div></div>
     <div class="gd">
       <div class="nameage"><label class="na-name toplab">Child Name<input id="f-child" maxlength="40" autocomplete="off"></label><div class="na-gen"><span class="na-lab toplab">Gender</span><div class="seg2" role="group" aria-label="Gender">
         <button type="button" class="opt" data-gen="Boy" aria-pressed="false">Boy</button>
         <button type="button" class="opt" data-gen="Girl" aria-pressed="false">Girl</button>
-      </div></div><label class="na-age toplab">Age (Years)<input id="f-age" inputmode="decimal" maxlength="4" autocomplete="off"></label></div>
+      </div></div><label class="na-age toplab">Age (Years)<input id="f-age" inputmode="decimal" maxlength="4" autocomplete="off"></label></div><p class="hint" id="f-agehint" style="margin:-4px 0 0" hidden></p>
       <div><p class="gl">Reporting Period</p><div class="per"><label>Start<select id="f-ps"></select></label><label>End<select id="f-pe"></select></label></div></div>
       <div><p class="gl">Therapy Start Date</p><div class="per"><label>Month<select id="f-sm"></select></label><label>Year<select id="f-sy"></select></label></div></div>
       <div><p class="gl">Therapists</p><div class="th3">
@@ -421,17 +422,17 @@ const PROG=[
 const PGROUPS=[["Requesting Behaviours",["calm","eye","spont"]],["Mand - Basic",["items","actions","attention","help","brk","more"]],["Mand - Advanced",["a2_nv","a2_an","a2_av","a3_aan","a3_anv"]],["Mand - Information",["q_what","q_where","q_when","q_who","q_which","q_how","q_why","q_aux"]],["Mand - Other",["g_adj","g_prep","g_pron","g_adv","permission","future","general"]]];
 const CHIP={calm:"Calm body (no grabbing)",eye:"Social referencing while requesting (eye contact)",spont:"Spontaneous requesting (independent requests)",items:"Item/Activity",actions:"Action",attention:"Attention",help:"Help",brk:"Break/Stop",more:"More",a2_nv:"2-Word: Noun + Verb",a2_an:"2-Word: Attention + Noun",a2_av:"2-Word: Attention + Verb",a3_aan:"3-Word: Attention + Adjective + Noun",a3_anv:"3-Word: Attention + Noun + Verb",q_what:"What",q_where:"Where",q_when:"When",q_who:"Who",q_which:"Which",q_how:"How",q_why:"Why",q_aux:"Do/Can/Does/Will",g_adj:"Adjectives",g_prep:"Prepositions",g_pron:"Pronouns",g_adv:"Adverbs",permission:"Permission",future:"Future Items/Activities",general:"Peers/New People"};
 const PK={};PROG.forEach(p=>PK[p[0]]={id:p[0],label:p[1],hint:p[2],subs:p[3],ph:p[4]});
-const MONTHS=["June","July","August","September","October","November","December"].map(m=>m+" 2026");
+const MONTHS=(()=>{const N=["January","February","March","April","May","June","July","August","September","October","November","December"],a=[];for(let y=2026;y<=2030;y++)for(let m=y===2026?5:0;m<12;m++)a.push(N[m]+" "+y);return a;})();   // June 2026 onwards; appended months keep old indices valid
 const AREAS=[["found2","Foundational Skills (Attending, Joint Attention & Visual Tracking)"],["mand","Mand (Requesting)"],["tact","Tact (Labelling)"],["imit","Imitation (Motor & Vocal)"],["iv","Intraverbal (Answering & Conversation)"],["rec","Receptive (Listening & Understanding)"],["visual","Visual Performance (Matching, Puzzles & Patterns)"],["coop","Cooperation & Tolerance"],["ready","Pre-Academic/Worksheet (Pen-and-Paper Skills)"],["social","Social Skills (Playing & Interacting with Others)"],["play","Expanding Play Skills (Object Play, Pretend Play & Leisure)"],["acad2","Academic Skills (Math, English, Writing etc.)"],["hots","Higher-Order Thinking Skills (HOTS)"],["prevoc","Pre-Vocational Skills"],["behav","Behavior Support"]];
 const OLDAR=["lang","found","social","visual","play","acad","behav"];
 const DAYS=[["M","Mon"],["T","Tue"],["W","Wed"],["Th","Thu"],["Fr","Fri"],["Sa","Sat"],["Su","Sun"]];
 const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
-const YRS=[];for(let y=2026;y>=2015;y--)YRS.push(y);
+const YRS=[];for(let y=Math.max(2026,new Date().getFullYear());y>=2015;y--)YRS.push(y);
 const $=id=>document.getElementById(id);
 const KEY="cria-manding-targets-v1";
 const has=v=>v!==null&&v!==undefined&&v!=="";
 function blankM(){return{mode:{},len:{},p:{},oth:[{},{},{}],off:{},gx:{},goals:["","",""]};}
-function blank(){return{i:blankM(),v:blankM(),rl:blankM(),vp:blankM(),co:blankM(),pa:blankM(),so:blankM(),fo:blankM(),pl:blankM(),sm:"",sy:"",child:"",age:"",gender:"",days:{},hrs:0,setting:"",ar:{},ps:1,pe:6,ther:"",t2:"",t3:"",sup:"",fav:{f:[],n:[]},beh:{s:{},b:{},note:""},m:blankM(),t:blankM()};}
+function blank(){return{i:blankM(),v:blankM(),rl:blankM(),vp:blankM(),co:blankM(),pa:blankM(),so:blankM(),fo:blankM(),pl:blankM(),sm:"",sy:"",child:"",age:"",dob:"",gender:"",days:{},hrs:0,setting:"",ar:{},ps:1,pe:6,ther:"",t2:"",t3:"",sup:"",fav:{f:[],n:[]},beh:{s:{},b:{},note:""},m:blankM(),t:blankM()};}
 function normalizeForm(F){
   if(!F||typeof F!=="object")F=blank();
   const B=blank();Object.keys(B).forEach(k=>{if(F[k]===undefined)F[k]=B[k];});
@@ -2153,7 +2154,7 @@ function renderObj(){$("objText").textContent=objSentence();}
 function renderAreas(){
   $("areas").innerHTML=AREAS.map(([k,a])=>'<div class="sk'+(F.ar[k]?' on':'')+'"><div class="skh"><button type="button" class="tick" data-ar="'+k+'" aria-pressed="'+!!F.ar[k]+'"><span class="cb" aria-hidden="true">✓</span><span>'+esc(a)+'</span></button></div></div>').join("");
 }
-function syncFields(){syncSet();renderObj();renderAreas();$("f-sm").innerHTML='<option value="">Month</option>'+MN.map((m,i)=>'<option value="'+i+'">'+m+'</option>').join("");$("f-sy").innerHTML='<option value="">Year</option>'+YRS.map(y=>'<option value="'+y+'">'+y+'</option>').join("");$("f-sm").value=String(F.sm);$("f-sy").value=String(F.sy);$("f-child").value=F.child;$("f-age").value=F.age;["f-ps","f-pe"].forEach((id,j)=>{const el=$(id);el.innerHTML=MONTHS.map((m,i)=>'<option value="'+i+'">'+m+'</option>').join("");el.value=String(j?F.pe:F.ps);});$("f-ther").value=F.ther;$("f-t2").value=F.t2;$("f-t3").value=F.t3;$("f-sup").value=F.sup;}
+function syncFields(){syncSet();renderObj();renderAreas();$("f-sm").innerHTML='<option value="">Month</option>'+MN.map((m,i)=>'<option value="'+i+'">'+m+'</option>').join("");$("f-sy").innerHTML='<option value="">Year</option>'+YRS.map(y=>'<option value="'+y+'">'+y+'</option>').join("");$("f-sm").value=String(F.sm);$("f-sy").value=String(F.sy);$("f-child").value=F.child;$("f-age").value=F.age;["f-ps","f-pe"].forEach((id,j)=>{const el=$(id);el.innerHTML=MONTHS.map((m,i)=>'<option value="'+i+'">'+m+'</option>').join("");el.value=String(j?F.pe:F.ps);});$("f-ther").value=F.ther;$("f-t2").value=F.t2;$("f-t3").value=F.t3;$("f-sup").value=F.sup;ageHint();}
 function refocus(sel){const el=document.querySelector(sel);if(el)el.focus({preventScroll:true});}
 function clearErr(id){const e=$("e-"+id),b=$("sk-"+id);if(e)e.hidden=true;if(b)b.classList.remove("bad");}
 
@@ -2206,11 +2207,11 @@ document.addEventListener("input",e=>{
   if(d.pin){AR[d.pin].pasted=false;renderPastePrev(AR[d.pin]);$(d.pin+"-pastemsg").textContent="";return;}
   if(d.genta){F[d.genta].genEdit=t.value;save();return;}
   if(t.id==="f-hrs"){F.hrs=+t.value;save();$("status").textContent="";return;}
-  if(t.id==="f-age"){t.value=t.value.replace(/[^\d.]/g,"");F.age=t.value;save();return;}
+  if(t.id==="f-age"){t.value=t.value.replace(/[^\d.]/g,"");F.age=t.value;F.dob="";ageHint();save();return;}
   if(t.id==="f-sm"){F.sm=t.value;save();return;}
   if(t.id==="f-sy"){F.sy=t.value;save();return;}
   if(t.id==="f-ps"){F.ps=+t.value;save();renderObj();if($("all-pastein").value)renderAllPaste();return;}
-  if(t.id==="f-pe"){F.pe=+t.value;save();renderObj();if($("all-pastein").value)renderAllPaste();return;}
+  if(t.id==="f-pe"){F.pe=+t.value;dobAge();save();renderObj();if($("all-pastein").value)renderAllPaste();return;}
   if(t.id==="f-ther"){F.ther=t.value;save();return;}
   if(t.id==="f-sup"){F.sup=t.value;save();return;}
   if(t.id==="f-t2"){F.t2=t.value;save();return;}
@@ -2292,6 +2293,91 @@ const AUTO_JSON=false;
 async function saveJson(){const snap=new Blob([JSON.stringify({app:"CRIA Progress Report",version:1,savedAt:new Date().toISOString(),form:F},null,2)],{type:"application/json"});
   await saveFile(snap,fileBase()+" - "+period().replace(" \u2013 "," to ")+".json","Data file (.json) saved. Use Load from JSON to reload this report later.");}
 $("saveJson").addEventListener("click",()=>{if(!F.child.trim()){done(false,"Write the child's name first.");return;}saveJson();});
+// ===== Upload the whole Maintenance Sheet (.xlsx): Child Details + Favourites + Maintenance =====
+function needXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc);});}
+const normL=x=>String(x==null?"":x).toLowerCase().replace(/[^a-z0-9]+/g,"");
+const DAYORD=["M","T","W","Th","Fr","Sa","Su"];
+function dayKey(w){w=w.toLowerCase();if(/^mo/.test(w)||w==="m")return "M";if(/^tu/.test(w)||w==="t")return "T";if(/^we/.test(w)||w==="w")return "W";if(/^th/.test(w))return "Th";if(/^fr/.test(w)||w==="f")return "Fr";if(/^sa/.test(w))return "Sa";if(/^su/.test(w))return "Su";return null;}
+function parseDays(x){const out={};x=String(x||"").toLowerCase();
+  if(/\b(daily|every ?day|all days)\b/.test(x))DAYORD.forEach(d=>out[d]=true);
+  if(/\bweekdays?\b/.test(x)){DAYORD.slice(0,5).forEach(d=>out[d]=true);x=x.replace(/\bweekdays?\b/g," ");}
+  if(/\bweekends?\b/.test(x)){out.Sa=out.Su=true;x=x.replace(/\bweekends?\b/g," ");}
+  x=x.replace(/([a-z]+)\s*(?:-|–|—|to)\s*([a-z]+)/g,(m,a,b)=>{const i=DAYORD.indexOf(dayKey(a)),j=DAYORD.indexOf(dayKey(b));if(i>=0&&j>=i){for(let k=i;k<=j;k++)out[DAYORD[k]]=true;return " ";}return m;});
+  x.split(/[^a-z]+/).forEach(w=>{if(!w||w==="to"||w==="and")return;const k=dayKey(w);if(k)out[k]=true;});
+  return out;}
+function parseDob(v){   // Date, Excel serial number, or text (day first: 12/3/2021, 12-Mar-2021)
+  if(v instanceof Date&&!isNaN(v)){const d=new Date(v.getTime()+12*36e5);return [d.getFullYear(),d.getMonth()+1,d.getDate()];}
+  if(typeof v==="number"&&v>3000){const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return [d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()];}
+  const t=String(v||"").trim();if(!t)return null;let m;
+  if(m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return [+m[1],+m[2],+m[3]];
+  if(m=t.match(/^(\d{1,2})[\/\-. ]+(\d{1,2}|[a-z]{3,})[\/\-. ,]+(\d{2,4})$/i)){let mo=+m[2];if(isNaN(mo))mo=MN.findIndex(x=>x.toLowerCase().startsWith(m[2].toLowerCase().slice(0,3)))+1;let y=+m[3];if(y<100)y+=2000;if(mo>=1&&mo<=12)return [y,mo,+m[1]];}
+  return null;}
+function ageAt(dob,mi){const p=String(dob).split("-").map(Number),w=(MONTHS[mi]||"").split(" "),m=MN.indexOf(w[0]);if(p.length<3||m<0)return "";
+  const end=new Date(+w[1],m+1,0);let a=end.getFullYear()-p[0];if(end.getMonth()+1<p[1]||(end.getMonth()+1===p[1]&&end.getDate()<p[2]))a--;return a>0?String(a):"";}
+function fmtDob(dob){const p=String(dob).split("-").map(Number);return p.length<3?"":p[2]+" "+MN[p[1]-1].slice(0,3)+" "+p[0];}
+function ageHint(){const h=$("f-agehint");if(!h)return;h.hidden=!F.dob;if(F.dob)h.textContent="Age worked out from the date of birth ("+fmtDob(F.dob)+"), as at the end of the reporting period.";}
+function dobAge(){if(!F.dob)return;F.age=ageAt(F.dob,F.pe);if($("f-age"))$("f-age").value=F.age;ageHint();}
+// Child Details tab -> form. Rows: label in A, value in B; a label ending in ":" with no value starts a tick group
+function cdRead(rows){const d={},t={};let grp="";
+  rows.forEach(r=>{const a=String(r[0]==null?"":r[0]).trim(),b=r[1];if(!a)return;
+    if(/:$/.test(a)&&(b===""||b==null)){grp=normL(a);return;}
+    const v=b instanceof Date?b:typeof b==="number"?b:String(b==null?"":b).trim();
+    if(!(normL(a) in d))d[normL(a)]=v;t[grp+"|"+normL(a)]=v;});
+  return {d,t};}
+function cdApply(d,t){const miss=[],g=k=>{const v=d[normL(k)];return v==null?"":v;},s=k=>String(g(k)).replace(/\s+/g," ").trim(),on=v=>v instanceof Date||String(v==null?"":v).trim()!=="";
+  const need=(k,ok)=>{if(!ok)miss.push(k);};
+  F.child=s("Child Name").slice(0,40);need("Child Name",F.child);
+  const db=parseDob(g("Date of Birth"));F.dob=db?db[0]+"-"+String(db[1]).padStart(2,"0")+"-"+String(db[2]).padStart(2,"0"):"";need("Date of Birth",F.dob);
+  const gd=s("Gender");F.gender=/^b/i.test(gd)?"Boy":/^g/i.test(gd)?"Girl":"";need("Gender",F.gender);
+  const ts=s("Therapy Start").match(/([a-z]+)\s*(\d{4})/i);F.sm="";F.sy="";if(ts){const mi=MN.findIndex(x=>x.toLowerCase().startsWith(ts[1].toLowerCase().slice(0,3)));if(mi>=0&&YRS.indexOf(+ts[2])>=0){F.sm=String(mi);F.sy=ts[2];}}need("Therapy Start",F.sy);
+  const se=s("Therapy Setting");F.setting=/^on ?line/i.test(se)?"Online":/^on ?site/i.test(se)?"Onsite":"";need("Therapy Setting",F.setting);
+  F.days=parseDays(s("Session Days"));need("Session Days",Object.keys(F.days).length);
+  const h=parseFloat(s("Hours per Day"));F.hrs=[1,1.5,2,2.5,3].indexOf(h)>=0?h:0;need("Hours per Day",F.hrs);
+  F.ther=s("Therapist 1").slice(0,40);need("Therapist 1",F.ther);F.t2=s("Therapist 2").slice(0,40);F.t3=s("Therapist 3").slice(0,40);F.sup=s("Supervisor").slice(0,40);
+  const mo=k=>MONTHS.findIndex(m=>normL(m)===normL(s(k)));const a=mo("Reporting Period: From"),b=mo("Reporting Period: To");
+  if(a>=0)F.ps=a;else miss.push("Reporting Period: From");if(b>=0)F.pe=b;else miss.push("Reporting Period: To");
+  if(a>=0&&b>=0&&b<a)miss.push("Reporting Period (To is before From)");
+  F.age=F.dob?ageAt(F.dob,F.pe):"";
+  C().moment=s("Notable moment this term");
+  const ticks=(grp,list,obj)=>{let n=0;list.forEach(x=>{const v=on(t[normL(grp)+"|"+normL(x[1])]);obj[x[0]]=v;if(v)n++;});return n;};
+  F.m.mode=F.m.mode||{};F.m.len=F.m.len||{};F.rl.und=F.rl.und||{};F.t.len=F.t.len||{};F.v.ans=F.v.ans||{};
+  const nP=ticks("Currently requests using:",MODE2,F.m.mode)+ticks("Requests in:",LEN,F.m.len)+ticks("Follows:",RUND,F.rl.und)+ticks("Labels things using:",TLEN,F.t.len)+ticks("Currently answers questions using:",VANS,F.v.ans);
+  delete F.sumEdit;
+  const B=F.beh;const nS=ticks("Supports used this term:",BEH_S,B.s),nB=ticks("Behaviors addressed (if any):",BEH_B,B.b);
+  B.so=s("Other support");B.s.oth=!!B.so;B.bo=s("Other behavior");B.b.oth=!!B.bo;B.note=s("How it's going");
+  return {miss,nP,nS:nS+(B.so?1:0),nB:nB+(B.bo?1:0),moment:!!C().moment};}
+function sheetTSV(ws){return XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:"",blankrows:false}).map(r=>r.map(c=>String(c).replace(/[\t\r\n]+/g," ")).join("\t")).filter(l=>l.replace(/\t/g,"").trim()).join("\n");}
+function findWs(wb,name){const k=wb.SheetNames.find(n=>normL(n)===normL(name));return k?wb.Sheets[k]:null;}
+$("uplBtn").addEventListener("click",()=>{$("uplFile").value="";$("uplFile").click();});
+$("uplFile").addEventListener("change",async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;const out=$("uplMsg");out.innerHTML='<p class="hint">Reading '+esc(f.name)+'…</p>';
+  try{await needXLSX();}catch(x){out.innerHTML="";done(false,"The sheet reader did not load. Check the internet and reload the page.");return;}
+  let wb;try{wb=XLSX.read(await f.arrayBuffer(),{type:"array",cellDates:true});}catch(x){out.innerHTML="";done(false,"That file couldn't be read. In Google Sheets choose File → Download → Microsoft Excel (.xlsx), and upload that file.");return;}
+  const cws=findWs(wb,"Child Details"),mws=findWs(wb,"Maintenance"),fws=findWs(wb,"Favourites");
+  if(!cws&&!mws){out.innerHTML="";done(false,"That file doesn't look like the CRIA Maintenance Sheet (no Child Details or Maintenance tab).");return;}
+  const hasWork=F.child.trim()||AL.some(A=>skillCount(A)>0);
+  if(hasWork&&!confirm("Start this report from “"+f.name+"”? This replaces what's in the form now.")){out.innerHTML="";return;}
+  F=normalizeForm(blank());
+  const li=[];let r={miss:[]};
+  if(cws){const x=cdRead(XLSX.utils.sheet_to_json(cws,{header:1,raw:true,defval:""}));r=cdApply(x.d,x.t);}else r.miss.push("the whole Child Details tab");
+  save();syncFields();renderAllAreas();renderCare();renderFav();renderBeh();
+  AL.forEach(A=>{const b=$(A.k+"-pastein");if(b){b.value="";A.pasted=false;A._fromAll=false;renderPastePrev(A);}});
+  $("all-pastein").value="";$("fav-pastein").value="";renderFavPaste();$("fav-pastemsg").textContent="";$("all-pastemsg").textContent="";
+  li.push(r.miss.length?'<li class="bad">General Details: still missing <b>'+esc(r.miss.join(", "))+'</b>. Fill these in on the Child Details tab (or below).</li>':'<li>General Details filled in'+(F.age?' (age '+esc(F.age)+')':'')+'.</li>');
+  if(cws){li.push(r.moment?'<li>Note by Care Team: notable moment added.</li>':'<li class="bad">Note by Care Team: no notable moment written on the Child Details tab.</li>');
+    li.push(r.nP?'<li>Where '+esc(firstName()||"the child")+' is at present: '+r.nP+' tick'+(r.nP>1?'s':'')+'.</li>':'<li class="bad">Where the child is at present: nothing ticked on the Child Details tab.</li>');
+    li.push('<li>Behavior Supports: '+(r.nS||r.nB?r.nS+' support'+(r.nS===1?'':'s')+', '+r.nB+' behavior'+(r.nB===1?'':'s'):'none ticked (the section is left out)')+'.</li>');}
+  if(fws){$("fav-pastein").value=sheetTSV(fws);renderFavPaste();const v=FV(),b0=v.f.length+v.n.length;if(!$("fav-pasteadd").disabled)favPasteApply();const nf=FV().f.length,nn=FV().n.length;
+    li.push(nf+nn>b0?'<li>Enjoyed this term: '+nf+' favourite'+(nf===1?'':'s')+', '+nn+' new thing'+(nn===1?'':'s')+'.</li>':'<li class="bad">Enjoyed this term: nothing on the Favourites tab for these months.</li>');}
+  if(mws){$("all-pastein").value=sheetTSV(mws);renderAllPaste();let n=0;
+    if(!$("all-pasteadd").disabled){allPasteApply();}
+    AL.forEach(A=>{n+=skillCount(A)>0?1:0;});
+    const need=AL.filter(A=>(A._rows||[]).some(x=>!x.id&&!x.skipped)).map(A=>A.short);
+    li.push(n?'<li>Skill areas: '+n+' area'+(n>1?'s':'')+' filled from the Maintenance tab'+(need.length?'. <b>Some rows need a decision</b> in the Maintenance Sheet step ('+esc(need.join(", "))+')':'')+'.</li>':'<li class="bad">Skill areas: no Maintenance rows mastered in this reporting period.</li>');}
+  save();syncFields();renderAllAreas();renderCare();renderFav();renderBeh();if(typeof renderSum==="function")renderSum();if(typeof syncLabels==="function")syncLabels();
+  out.innerHTML='<ul class="pastelist" style="margin-top:8px">'+li.join("")+'</ul><p class="hint" style="margin:6px 0 0">Look through each step, then Download Word.</p>';
+  done(true,"Filled the report from "+f.name+".");
+});
 $("loadJson").addEventListener("click",()=>{$("loadFile").value="";$("loadFile").click();});
 $("loadFile").addEventListener("change",async e=>{
   const f=e.target.files&&e.target.files[0];if(!f)return;
