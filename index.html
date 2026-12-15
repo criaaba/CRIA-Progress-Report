@@ -308,7 +308,7 @@ label.sublab{display:flex;flex-direction:column;gap:4px}
   <section class="card" id="s-fav">
     <h2 class="blue-h" id="fav-h">What the Child Enjoyed This Term</h2>
     <p class="hint">Optional. Leave it empty to leave this part out of the report.</p>
-    <details class="paste"><summary>Shortcut: paste rows from the Favourites tab</summary><p class="hint">In the <b>Maintenance Sheet</b>, open the <b>Favourites</b> tab, select everything (Ctrl+A, or ⌘A on a Mac), copy, and paste it below. Both lists (Favourites and New things) are read, and only items from this report’s months are added.</p><textarea class="genta plain" id="fav-pastein" rows="5" placeholder="Paste here"></textarea><div id="fav-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" id="fav-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" id="fav-pasteclr">Clear box</button></div><p class="hint" id="fav-pastemsg" style="color:var(--ok)"></p></details>
+    <details class="paste"><summary>Shortcut: paste the Favourites lists</summary><p class="hint">In the <b>Maintenance Sheet</b>, open the <b>Child Details</b> tab, select everything (Ctrl+A, or ⌘A on a Mac), copy, and paste it below. Both lists (Favourites and New things) are read, and only items from this report’s months are added.</p><textarea class="genta plain" id="fav-pastein" rows="5" placeholder="Paste here"></textarea><div id="fav-pasteprev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="newbtn" id="fav-pasteadd" disabled>Add to report</button><button type="button" class="newbtn" id="fav-pasteclr">Clear box</button></div><p class="hint" id="fav-pastemsg" style="color:var(--ok)"></p></details>
     <p class="gl" style="margin-top:4px">Favourites</p>
     <p class="hint">Toys, activities, sensory play, songs or food the child kept choosing.</p>
     <div class="favlist" id="fav-f"></div>
@@ -596,7 +596,9 @@ function favParse(line){const c=line.split("\t").map(x=>x.trim());
   const t=(FAV_T.find(x=>x[1].toLowerCase().split(/\W/)[0]===ty.toLowerCase().split(/\W/)[0])||["toy"])[0];
   const r=/enjoy/.test(resp)?"e":/used|getting/.test(resp)?"g":/not|no\b/.test(resp)?"x":"";
   return isNew?{line,kind:"n",n:favName(it),r}:{line,kind:"f",n:favName(it),t};}
-function favRows(){return ($("fav-pastein").value||"").split(/\r?\n/).filter(l=>l.trim()).flatMap(favParseAny);}
+function favRows(){const L=($("fav-pastein").value||"").split(/\r?\n/).filter(l=>l.trim());
+  let off=0;for(const l of L){const i=l.split("\t").findIndex(x=>/^item \(toy/i.test(x.trim()));if(i>=0){off=Math.max(0,i-1);break;}}   // Child Details tab: lists start in column E
+  return L.map(l=>off?l.split("\t").slice(off).join("\t"):l).flatMap(favParseAny);}
 function renderFavPaste(added){const rows=favRows(),el=$("fav-pasteprev");if(!rows.length){el.innerHTML="";$("fav-pasteadd").disabled=true;return;}
   const ok=rows.filter(r=>r.kind).length,rl={e:"enjoyed it",g:"getting used to it",x:"not interested yet"};
   el.innerHTML='<p class="hint" style="margin:0 0 4px">'+ok+' of '+rows.length+(added?' lines added':' lines will be added')+'</p><ul class="pvl">'+rows.map(r=>r.kind?'<li>'+(added?'<b style="color:var(--ok)">✓</b> ':'')+'<b>'+(r.kind==="f"?"Favourite":"New")+'</b>: '+esc(r.n)+(r.kind==="f"?' ('+esc(FAV_T.find(x=>x[0]===r.t)[1].toLowerCase())+')':r.r?' ('+rl[r.r]+')':' <span class="pflag">⚠ no response: pick it below</span>')+'</li>':'<li class="bad"><span class="pl">'+esc(r.line.replace(/\t/g," · "))+'</span> ✗ '+esc(r.why)+'</li>').join("")+'</ul>';
@@ -2353,7 +2355,7 @@ $("uplFile").addEventListener("change",async e=>{
   const f=e.target.files&&e.target.files[0];if(!f)return;const out=$("uplMsg");out.innerHTML='<p class="hint">Reading '+esc(f.name)+'…</p>';
   try{await needXLSX();}catch(x){out.innerHTML="";done(false,"The sheet reader did not load. Check the internet and reload the page.");return;}
   let wb;try{wb=XLSX.read(await f.arrayBuffer(),{type:"array",cellDates:true});}catch(x){out.innerHTML="";done(false,"That file couldn't be read. In Google Sheets choose File → Download → Microsoft Excel (.xlsx), and upload that file.");return;}
-  const cws=findWs(wb,"Child Details"),mws=findWs(wb,"Maintenance"),fws=findWs(wb,"Favourites");
+  const cws=findWs(wb,"Child Details"),mws=findWs(wb,"Maintenance"),fws=findWs(wb,"Favourites")||cws;   // lists now sit on the Child Details tab (columns E–M); older sheets had a Favourites tab
   if(!cws&&!mws){out.innerHTML="";done(false,"That file doesn't look like the CRIA Maintenance Sheet (no Child Details or Maintenance tab).");return;}
   const hasWork=F.child.trim()||AL.some(A=>skillCount(A)>0);
   if(hasWork&&!confirm("Start this report from “"+f.name+"”? This replaces what's in the form now.")){out.innerHTML="";return;}
@@ -2368,7 +2370,7 @@ $("uplFile").addEventListener("change",async e=>{
     li.push(r.nP?'<li>Where '+esc(firstName()||"the child")+' is at present: '+r.nP+' tick'+(r.nP>1?'s':'')+'.</li>':'<li class="bad">Where the child is at present: nothing ticked on the Child Details tab.</li>');
     li.push('<li>Behavior Supports: '+(r.nS||r.nB?r.nS+' support'+(r.nS===1?'':'s')+', '+r.nB+' behavior'+(r.nB===1?'':'s'):'none ticked (the section is left out)')+'.</li>');}
   if(fws){$("fav-pastein").value=sheetTSV(fws);renderFavPaste();const v=FV(),b0=v.f.length+v.n.length;if(!$("fav-pasteadd").disabled)favPasteApply();const nf=FV().f.length,nn=FV().n.length;
-    li.push(nf+nn>b0?'<li>Enjoyed this term: '+nf+' favourite'+(nf===1?'':'s')+', '+nn+' new thing'+(nn===1?'':'s')+'.</li>':'<li class="bad">Enjoyed this term: nothing on the Favourites tab for these months.</li>');}
+    li.push(nf+nn>b0?'<li>Enjoyed this term: '+nf+' favourite'+(nf===1?'':'s')+', '+nn+' new thing'+(nn===1?'':'s')+'.</li>':'<li class="bad">Enjoyed this term: nothing in the Favourites lists for these months.</li>');}
   if(mws){$("all-pastein").value=sheetTSV(mws);renderAllPaste();let n=0;
     if(!$("all-pasteadd").disabled){allPasteApply();}
     AL.forEach(A=>{n+=skillCount(A)>0?1:0;});
